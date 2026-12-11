@@ -113,8 +113,11 @@ def model_fair_value(subject: dict, snap: dict, peers: list[dict],
                    None, None, peer_rows, sources=[], demo=False)
     if not memo.fair_value_mid:
         return None
+    # Same tradeable-peer filter as the production model, so the naive
+    # baseline is naive about statistics, not about zombie peers.
     multiples = [r["market_cap"] / r["total_volume"] for r in peer_rows
-                  if r["total_volume"]]
+                  if r["total_volume"] and r["total_volume"] >= 25_000
+                  and 0.003 <= r["total_volume"] / r["market_cap"] <= 1.5]
     median_fv = snap["volume"] * statistics.median(multiples) if multiples else None
     return {
         "fv_low": memo.fair_value_low, "fv_mid": memo.fair_value_mid,
@@ -320,7 +323,7 @@ def fetch_live_history(client: CoinGeckoClient, coin_ids: list[str],
                 "circulating_supply": (mcaps[i][1] / price
                                        if i < len(mcaps) and price else None),
             }
-        rows = [by_day[d] for d in sorted(by_day)
+        rows = [{**by_day[d], "day": d} for d in sorted(by_day)
                 if by_day[d]["market_cap"] and by_day[d]["volume"]]
         if len(rows) < 90:
             continue
@@ -333,9 +336,18 @@ def fetch_live_history(client: CoinGeckoClient, coin_ids: list[str],
         raise CoinGeckoError(
             f"Only {len(tokens)} tokens returned usable history; "
             "backtest needs >=6 (subjects + peers).")
-    n = min(len(series[t["id"]]) for t in tokens)
-    for t in tokens:  # align on the most recent n days
-        series[t["id"]] = series[t["id"]][-n:]
+    # Align on calendar days present for every token (a token that
+    # launched later must not silently shift the whole panel).
+    common = set.intersection(
+        *[{r["day"] for r in series[t["id"]]} for t in tokens])
+    days_sorted = sorted(common)
+    if len(days_sorted) < 90:
+        raise CoinGeckoError(
+            f"Only {len(days_sorted)} common history days across "
+            f"{len(tokens)} tokens; backtest needs >=90.")
+    for t in tokens:
+        by_day = {r["day"]: r for r in series[t["id"]]}
+        series[t["id"]] = [by_day[d] for d in days_sorted]
     return {"tokens": tokens, "series": series}
 
 
@@ -405,7 +417,7 @@ def render_backtest_markdown(metrics: dict, n_tokens: int, demo: bool,
         "",
         "```bash",
         "python3 backtest.py --demo    # synthetic harness check (offline)",
-        "python3 backtest.py --live --category meme-token \\",
+        "python3 backtest.py --live --category solana-meme-coins \\",
         "    --tokens popcat,bonk,cat-in-a-dogs-world --days 180",
         "```",
     ]
@@ -481,8 +493,8 @@ Persistence predicts no move; median-multiple is the naive peer model.</p>
 <ul>{caveats}</ul>
 <h2>Reproduce</h2>
 <p><code>python3 backtest.py --demo</code> (synthetic harness check) ·
-<code>python3 backtest.py --live --category meme-token --tokens
-popcat,bonk --days 180</code> (real history, needs API key)</p>
+<code>python3 backtest.py --live --category solana-meme-coins
+--tokens popcat,bonk,cat-in-a-dogs-world,dogwifcoin --days 180</code> (real history, needs API key)</p>
 <footer>Data: CoinGecko API. Analysis: Long Tail Diligence Agent.
 Not financial advice.</footer>
 </div></body></html>

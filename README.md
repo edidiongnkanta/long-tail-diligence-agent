@@ -10,8 +10,8 @@ liquidity reserves by hand. The agent does the first hour of diligence —
 then keeps doing it on a schedule, reporting only what changed.
 
 **Live demo:** https://edidiongnkanta.github.io/long-tail-diligence-agent/
-(sample reports on labelled demo fixture data until live Analyst-key
-snapshots replace them)
+(live reports generated 11 Dec 2026 on real CoinGecko Analyst data;
+offline demo-fixture reports are kept alongside, banner-labelled)
 
 ## Why this entry is different: autonomy + evidence
 
@@ -82,9 +82,17 @@ python3 agent.py --discover 8 --html discovery.html
 python3 agent.py --daemon --watchlist examples/watchlist.txt --interval 3600
 python3 agent.py --token popcat --exit 10000 --html memo.html
 python3 agent.py --mint <solana-mint-address>
-python3 backtest.py --live --category meme-token \
-    --tokens popcat,bonk,cat-in-a-dogs-world --days 180
+python3 backtest.py --live --category solana-meme-coins \
+    --tokens popcat,bonk,cat-in-a-dogs-world,dogwifcoin --days 180
 ```
+
+Auth: live mode reads `COINGECKO_API_KEY` from the environment/`.env`
+(the route for anyone cloning this repo). On the author's machine, if
+no env key is set, an optional import-guarded vault surrogate
+(Muse custom-connector dynamic credentials) supplies the key without
+it entering the process or any file; on a plain clone that helper is
+absent and the env route applies. Either way the key is never printed,
+committed, or written to output.
 
 Watchlist files hold one entry per line: a CoinGecko coin id, or a Solana
 mint prefixed with `mint:`. Per-token failures (unlisted mint, missing
@@ -94,7 +102,7 @@ snapshots and digests land in `.agent-state/` (gitignored).
 Run the tests (fully offline):
 
 ```bash
-python3 -m unittest discover -s tests   # 24 tests
+python3 -m unittest discover -s tests   # 25 tests
 ```
 
 ## Model validation (backtest)
@@ -120,20 +128,34 @@ marketing. Methodology:
   overlapping windows make samples correlated (n reported, significance
   not claimed).
 
-**Results status: pending live data.** The hackathon Analyst key is
-being wired in; the live run is one command (above) and its table will
-replace this paragraph before submission. What exists today is the
-harness plus a synthetic-data check (`backtest.py --demo`,
-[`examples/backtest-demo.md`](examples/backtest-demo.md)): fictional
-tokens on seeded random walks with **no mean-reversion toward fair value
-baked in** — the harness correctly reports ~coin-flip direction and MAE
-worse than persistence on signal-free data, which is how we know it
-doesn't flatter the model. Those synthetic numbers are labelled
-everywhere and are **not** model performance.
+**Live results (run 11 Dec 2026, real CoinGecko history).** 19 Solana
+meme tokens (subjects popcat, bonk, cat-in-a-dogs-world, dogwifcoin +
+15 category peers), 180 days, weekly evaluation dates, 285 samples and
+263 signals per horizon. Full output:
+[`examples/backtest-live.md`](examples/backtest-live.md).
 
-The claim the memo makes is deliberately modest: the range *screens* a
-token versus its peers today, with named inputs and explicit flags.
-Anything stronger has to be earned in the live backtest table.
+| Horizon | Directional hit | Convergence to FV | In FV range | MAE model | MAE persistence | MAE median-multiple |
+|---:|---:|---:|---:|---:|---:|---:|
+| 7d | 51.7% | 49.8% | 44.2% | 0.668 | 0.109 | 0.677 |
+| 14d | 51.7% | 47.7% | 41.8% | 0.684 | 0.170 | 0.697 |
+| 30d | 51.7% | 43.5% | 36.1% | 0.739 | 0.293 | 0.743 |
+
+Read that table the way we do: **the fair-value range is a screen, not
+a forecast.** Direction is barely better than a coin flip (51.7%),
+price converged toward fair value less than half the time, and the
+model's implied move magnitude is far worse than predicting no move at
+all (MAE 0.67–0.74 vs persistence 0.11–0.29) — peer multiples say
+"priced nothing like peers" far more often than the market agrees.
+The full model does edge out the naive median-multiple baseline on MAE
+at every horizon, so the winsorisation/shrinkage/size machinery is not
+pure decoration, but nobody should trade the midpoint as a target.
+That is exactly the claim every memo now makes: a sourced screen with
+named inputs, structural flags and exit pricing — the parts of this
+agent that are decision-grade today — while the valuation magnitude
+is labelled as the weak signal the backtest shows it to be. The
+synthetic harness check (`backtest.py --demo`,
+[`examples/backtest-demo.md`](examples/backtest-demo.md)) remains as
+the labelled methodology control.
 
 ## How CoinGecko API is used
 
@@ -198,7 +220,14 @@ The agent is Solana-native by design:
 Adapted from a peer-multiple model built for token-launch research:
 
 1. **Peer multiples** — market-cap/24h-volume (and FDV/market-cap) for
-   the category comp set.
+   the most specific category comp set (Solana Meme before Solana
+   Ecosystem; category ids verified against `/coins/categories/list`).
+   Peers must actually trade (turnover 0.3%–150% of market cap,
+   ≥$25K/day): live category sets include zombie tokens whose
+   near-zero volume produces multiples in the thousands and makes
+   everything screen cheap. Subject fair value uses median daily
+   volume over ~14 days when the chart is dense enough, not a single
+   spike-prone 24h print.
 2. **Winsorisation** at the 10th/90th percentile so one outlier peer
    can't drag the estimate.
 3. **Geometric shrinkage** — the winsorised geometric mean is shrunk
@@ -237,14 +266,27 @@ score = capped upside to fair value (%) x confidence weight
         - 18 per severe flag - 7 per moderate flag
 ```
 
-Upside is capped to [-80%, +300%] so one micro-cap with a fantasy
+Upside is capped to [-80%, +150%] so one micro-cap with a fantasy
 multiple cannot outrank a clean, liquid, merely-cheap token; the
 liquidity weight encodes that upside you cannot exit into is not upside.
 Every shortlist prints the formula and each token's score decomposition.
 
 ## Example output
 
-Generated from the offline fixtures:
+Live (11 Dec 2026, real Analyst data):
+[`live-discovery`](examples/live-discovery.md) ·
+[`live-shortlist`](examples/live-shortlist.md) ·
+[`live-memo`](examples/live-memo.md) (Popcat, $10K exit check) ·
+[`live-compare`](examples/live-compare.md) ·
+[`live-digest`](examples/live-digest.md) ·
+[`backtest-live`](examples/backtest-live.md).
+Live discovery screened 160 megafilter pools; 60 were unlisted, 25
+wrapped/major/stable/security bases, and 8 listed long-tail candidates
+reached full diligence — STONK ranked first (score 143, grade A, one
+moderate flag), while wash-turnover names were penalised by severe
+flags despite saturated upside signals.
+
+Offline fixtures (labelled demo data):
 [`alert-digest`](examples/alert-digest.md) ·
 [`demo-shortlist`](examples/demo-shortlist.md) ·
 [`demo-memo`](examples/demo-memo.md) ·
@@ -270,16 +312,15 @@ Excerpts:
 
 ## Screenshots
 
-Demo-mode reports (recorded fixtures; live-data screenshots replace
-these once the Analyst key is wired in):
+Live reports (real CoinGecko Analyst data, 11 Dec 2026):
 
-![Autonomous alert digest](screenshots/alert-digest.png)
+![Live discovery shortlist](screenshots/live-discovery.png)
 
-![Demo watchlist shortlist](screenshots/demo-shortlist.png)
+![Live watchlist shortlist](screenshots/live-shortlist.png)
 
-![Demo diligence memo](screenshots/demo-memo.png)
+![Live Popcat diligence memo](screenshots/live-memo.png)
 
-![Demo head-to-head compare](screenshots/demo-compare.png)
+![Live model backtest](screenshots/live-backtest.png)
 
 ## Project layout
 
@@ -296,17 +337,17 @@ shortlist.py    ranking score (upside x confidence x liquidity - penalties)
 report.py       Markdown + standalone print-friendly HTML (inline SVG chart)
 fixtures/       recorded-shape demo responses (6 fictional tokens,
                 megafilter, gen-2 overlay, synthetic backtest history)
-examples/       generated demo reports + watchlist sample
-docs/           GitHub Pages live demo (sample reports, demo-labelled)
-screenshots/    rendered demo reports
-tests/          offline unit tests (24)
+examples/       generated live + demo reports, watchlist sample
+docs/           GitHub Pages live demo (live reports + labelled demo digest)
+screenshots/    rendered live reports (demo renders kept alongside)
+tests/          offline unit tests (25)
 ```
 
 ## Roadmap
 
-- Live-key validation against real Solana long-tail tokens (endpoint
-  shapes, esp. beta wallet endpoints), live backtest table, live-data
-  screenshots and Pages snapshots
+- Shrink fair value toward current market cap and validate the
+  shrinkage out-of-sample (the live backtest shows implied-move
+  magnitude is the model's weak point)
 - Digest delivery transports (Telegram bot / webhook) on top of the
   existing digest formats
 - Liquidity-pool breakdown (per-DEX reserve split) in the memo

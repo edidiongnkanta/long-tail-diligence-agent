@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watchlist Shortlist — Solana Long Tail</title>
+<style>
+  body{margin:0;background:#0b1020;color:#e5e9f0;font:16px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1020px;margin:0 auto;padding:32px 20px 48px}
+  h1{font-size:28px;margin:0 0 4px} h2{font-size:19px;margin:30px 0 10px;color:#9fd8ff}
+  .sub{color:#8b94a7;font-size:14px} .demo{background:#7c2d12;color:#fed7aa;
+    padding:8px 12px;border-radius:8px;margin:14px 0;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:7px 8px;border-bottom:1px solid #22304f;text-align:left;vertical-align:top}
+  td.n,th.n{text-align:right} th{color:#8b94a7}
+  footer{margin-top:36px;color:#8b94a7;font-size:13px;border-top:1px solid #22304f;padding-top:14px}
+  code{color:#9fd8ff}
+  @media print{
+    body{background:#fff;color:#111} h2{color:#14507a}
+    .sub,footer,th{color:#555} th,td{border-bottom-color:#ccd}
+    code{color:#14507a}
+  }
+</style></head><body><div class="wrap">
+
+<h1>Watchlist Shortlist — Solana Long Tail</h1>
+<div class="sub">Generated 2026-12-11 17:38 UTC · Ranking formula: score = capped upside to fair value (%) x confidence weight (A 1.0 / B 0.8 / C 0.55 / D 0.35) x liquidity weight min(1, reserve/$250K) - 18 per severe flag - 7 per moderate flag; upside capped to [-80%, +150%].</div>
+
+<table><tr><th class="n">#</th><th>Token</th><th class="n">Score</th>
+<th class="n">Upside to FV</th><th class="n">Grade</th><th class="n">MCap</th>
+<th class="n">Reserve</th><th class="n">Flags sev/mod</th><th>Verdict</th></tr>
+<tr><td class='n'>1</td><td><strong>dogwifhat</strong> (WIF)</td><td class='n'><strong>111</strong></td><td class='n'>+174%</td><td class='n'>A</td><td class='n'>$115.88M</td><td class='n'>$2.31M</td><td class='n'>1/3</td><td>Worth a deeper look; valuation support with manageable flags.</td></tr><tr><td class='n'>2</td><td><strong>BOOK OF MEME</strong> (BOME)</td><td class='n'><strong>107</strong></td><td class='n'>+237%</td><td class='n'>A</td><td class='n'>$27.44M</td><td class='n'>$3.97M</td><td class='n'>2/1</td><td>Avoid until structural flags clear, whatever the multiple says.</td></tr><tr><td class='n'>3</td><td><strong>Fartcoin</strong> (FARTCOIN)</td><td class='n'><strong>77</strong></td><td class='n'>+91%</td><td class='n'>A</td><td class='n'>$55.99M</td><td class='n'>$4.18M</td><td class='n'>0/2</td><td>Priority research candidate: screens cheap vs peers (a screen, not a forecast — see backtest), data-complete, clean flags.</td></tr><tr><td class='n'>4</td><td><strong>Popcat</strong> (POPCAT)</td><td class='n'><strong>70</strong></td><td class='n'>+102%</td><td class='n'>A</td><td class='n'>$24.04M</td><td class='n'>$4.08M</td><td class='n'>1/2</td><td>Worth a deeper look; valuation support with manageable flags.</td></tr><tr><td class='n'>5</td><td><strong>Bonk</strong> (BONK)</td><td class='n'><strong>-37</strong></td><td class='n'>+2%</td><td class='n'>A</td><td class='n'>$165.10M</td><td class='n'>$1.30M</td><td class='n'>1/3</td><td>Screens expensive and/or risky versus peers.</td></tr><tr><td class='n'>6</td><td><strong>cat in a dogs world</strong> (MEW)</td><td class='n'><strong>-55</strong></td><td class='n'>-12%</td><td class='n'>A</td><td class='n'>$22.02M</td><td class='n'>$2.88M</td><td class='n'>2/1</td><td>Avoid until structural flags clear, whatever the multiple says.</td></tr></table>
+<h2>Why this order</h2>
+<ol><li><strong>dogwifhat (WIF)</strong> — score 111 (upside +150, penalty -39). FV $167.76M–$601.52M vs mcap $115.88M; grade A. First flag: Liquidity is only 2.0% of market cap — exit depth is limited relative to valuation.</li><li><strong>BOOK OF MEME (BOME)</strong> — score 107 (upside +150, penalty -43). FV $47.58M–$179.89M vs mcap $27.44M; grade A. First flag: Top-10 holders control 70.1% of supply — concentration / dump risk.</li><li><strong>Fartcoin (FARTCOIN)</strong> — score 77 (upside +91, penalty -14). FV $54.93M–$207.70M vs mcap $55.99M; grade A. First flag: Top-10 holders hold 32.0% — moderate concentration.</li><li><strong>Popcat (POPCAT)</strong> — score 70 (upside +102, penalty -32). FV $25.00M–$94.54M vs mcap $24.04M; grade A. First flag: Top-10 holders control 42.2% of supply — concentration / dump risk.</li><li><strong>Bonk (BONK)</strong> — score -37 (upside +2, penalty -39). FV $86.44M–$326.84M vs mcap $165.10M; grade A. First flag: Liquidity is only 0.8% of market cap — exit depth is limited relative to valuation.</li><li><strong>cat in a dogs world (MEW)</strong> — score -55 (upside -12, penalty -43). FV $10.01M–$37.74M vs mcap $22.02M; grade A. First flag: Top-10 holders control 77.4% of supply — concentration / dump risk.</li></ol>
+<h2>Sources</h2>
+<ul><li><code>GET /coins/{id}</code></li><li><code>GET /coins/{id}/market_chart</code></li><li><code>GET /onchain/networks/solana/tokens/{mint}</code></li><li><code>GET /onchain/networks/solana/tokens/{mint}/info</code></li><li><code>GET /onchain/networks/solana/tokens/{mint}/top_traders</code></li><li><code>GET /onchain/networks/solana/tokens/{mint}/top_holders</code></li></ul>
+<footer>Data: CoinGecko API (market + onchain). Analysis: Long Tail Diligence Agent. Not financial advice.</footer>
+</div></body></html>

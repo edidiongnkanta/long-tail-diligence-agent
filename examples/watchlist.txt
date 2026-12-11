@@ -2,4 +2,8 @@
 # Live:  python3 agent.py --watchlist examples/watchlist.txt --html shortlist.html
 popcat
 cat-in-a-dogs-world
+dogwifcoin
+bonk
+fartcoin
+book-of-meme
 # mint:<solana-mint-address>

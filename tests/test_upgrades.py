@@ -142,3 +142,34 @@ class DaemonTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LiveShapeRegressionTests(unittest.TestCase):
+    def test_authority_yes_no_strings(self):
+        # Live /info returns "no"/"unknown" strings; they must NOT flag.
+        from diligence import analyse
+        detail = {"id": "x", "name": "X", "symbol": "x", "categories": [],
+                  "platforms": {"solana": "mint"}, "links": {"homepage": ["h"]},
+                  "market_data": {
+                      "current_price": {"usd": 1.0},
+                      "market_cap": {"usd": 10_000_000},
+                      "fully_diluted_valuation": {"usd": 10_000_000},
+                      "total_volume": {"usd": 1_000_000},
+                      "circulating_supply": 10_000_000,
+                      "ath_change_percentage": {"usd": -10}}}
+        info = {"data": {"attributes": {
+            "gt_score": 80, "mint_authority": "no",
+            "freeze_authority": "no", "is_honeypot": "unknown",
+            "holders": {"count": 1000,
+                        "distribution_percentage": {"top_10": "10.0"}}}}}
+        peers = [{"name": f"P{i}", "symbol": "p", "market_cap": 20_000_000,
+                  "total_volume": 2_000_000,
+                  "fully_diluted_valuation": 20_000_000} for i in range(6)]
+        memo = analyse(detail, {"prices": []}, None, info, peers, sources=[])
+        joined = " ".join(memo.risk_flags)
+        self.assertNotIn("Mint authority", joined)
+        self.assertNotIn("Freeze authority", joined)
+        self.assertNotIn("honeypot", joined)
+        info["data"]["attributes"]["mint_authority"] = "yes"
+        memo2 = analyse(detail, {"prices": []}, None, info, peers, sources=[])
+        self.assertIn("Mint authority", " ".join(memo2.risk_flags))

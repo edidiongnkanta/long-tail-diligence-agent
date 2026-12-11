@@ -7,7 +7,7 @@ shortlist memo, so a human can disagree with the weights intelligently:
     score = capped_upside_pct * confidence_weight * liquidity_weight
             - 18 * severe_flags - 7 * moderate_flags
 
-Upside is capped to [-80, +300] so one micro-cap with a fantasy multiple
+Upside is capped to [-80, +150] so one micro-cap with a fantasy multiple
 cannot outrank a clean, liquid, merely-cheap token, and it is scaled by
 liquidity weight min(1, reserve / $250K): upside you cannot exit into is
 not upside. Unmeasured reserve counts as 0.5. Confidence weights:
@@ -24,13 +24,13 @@ from diligence import Memo
 CONFIDENCE_WEIGHT = {"A": 1.0, "B": 0.8, "C": 0.55, "D": 0.35}
 SEVERE_PENALTY = 18.0
 MODERATE_PENALTY = 7.0
-UPSIDE_CAP = (-80.0, 300.0)
+UPSIDE_CAP = (-80.0, 150.0)
 
 FORMULA = (
     "score = capped upside to fair value (%) x confidence weight "
     "(A 1.0 / B 0.8 / C 0.55 / D 0.35) x liquidity weight "
     "min(1, reserve/$250K) - 18 per severe flag - 7 per moderate flag; "
-    "upside capped to [-80%, +300%]"
+    "upside capped to [-80%, +150%]"
 )
 LIQUIDITY_FULL_WEIGHT_USD = 250_000
 
@@ -51,8 +51,8 @@ def _verdict(m: Memo, score: float, severe: int) -> str:
         return "No fair-value estimate — insufficient data to rank on value."
     if severe >= 2:
         return "Avoid until structural flags clear, whatever the multiple says."
-    if score >= 60:
-        return "Priority research candidate: cheap on peers, data-complete, clean flags."
+    if score >= 60 and severe == 0:
+        return "Priority research candidate: screens cheap vs peers (a screen, not a forecast — see backtest), data-complete, clean flags."
     if score >= 15:
         return "Worth a deeper look; valuation support with manageable flags."
     if score >= -20:

@@ -1,19 +1,27 @@
 """CoinGecko API client for the Long Tail Diligence Agent.
 
-Two modes:
-  * live  -- reads COINGECKO_API_KEY from the environment and calls the
-             CoinGecko Pro API (Analyst plan during the hackathon).
+Modes:
+  * live  -- calls the CoinGecko Pro API (Analyst plan during the
+             hackathon). Two auth routes: (1) COINGECKO_API_KEY from the
+             environment/.env (the route for anyone cloning this repo);
+             (2) if no env key is set, an optional vault surrogate
+             (Muse custom-connector dynamic credentials, provider
+             "custom.coingecko") if that helper is importable on this
+             machine. The surrogate path is import-guarded: on a plain
+             clone it simply isn't present and route (1) applies.
   * demo  -- serves recorded JSON fixtures from ./fixtures so the full
              agent pipeline runs end-to-end offline with no key.
 
-The API key is only ever read from the environment. It is never logged,
-never written to disk, and never included in any report output.
+The API key is never hardcoded, logged, written to disk by this code, or
+included in any report output. With the surrogate route the real key
+never enters this process at all.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -36,6 +44,38 @@ class CoinGeckoError(RuntimeError):
     pass
 
 
+_SURROGATE = "unset"
+
+
+def _load_surrogate():
+    """Return (add_surrogate_to_request, read_json_response) or None.
+
+    Optional Muse vault bridge: only present on the author's machine.
+    Any import failure means "not available" — never an error.
+    """
+    global _SURROGATE
+    if _SURROGATE != "unset":
+        return _SURROGATE
+    _SURROGATE = None
+    try:
+        helper_dir = "/opt/muse/skills/custom-connector-setup/bin"
+        if helper_dir not in sys.path:
+            sys.path.insert(0, helper_dir)
+        from dynamic_credentials import (  # type: ignore
+            add_surrogate_to_request,
+            read_json_response,
+        )
+        _SURROGATE = (add_surrogate_to_request, read_json_response)
+    except Exception:
+        _SURROGATE = None
+    return _SURROGATE
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        raise RuntimeError("redirect refused, verify the endpoint")
+
+
 class CoinGeckoClient:
     """Minimal, dependency-free CoinGecko client (stdlib urllib only)."""
 
@@ -44,7 +84,8 @@ class CoinGeckoClient:
         self.api_key = api_key if api_key is not None else os.environ.get(
             "COINGECKO_API_KEY", ""
         ).strip()
-        self.base = PRO_BASE if self.api_key else PUBLIC_BASE
+        self._surrogate = None if (demo or self.api_key) else _load_surrogate()
+        self.base = PRO_BASE if (self.api_key or self._surrogate) else PUBLIC_BASE
         self.calls: list[str] = []  # endpoint paths hit (for the memo's source list)
 
     # ------------------------------------------------------------------ core
@@ -53,7 +94,7 @@ class CoinGeckoClient:
         self.calls.append(path)
         if self.demo:
             return self._fixture(path)
-        if not self.api_key:
+        if not self.api_key and not self._surrogate:
             raise CoinGeckoError(
                 "COINGECKO_API_KEY is not set. Copy .env.example to .env and "
                 "add your key, or run with --demo for offline fixtures."
@@ -61,30 +102,45 @@ class CoinGeckoClient:
         url = self.base + path
         if params:
             url += "?" + urllib.parse.urlencode(params)
-        req = urllib.request.Request(
-            url,
-            headers={
-                "accept": "application/json",
-                "x-cg-pro-api-key": self.api_key,
-                "user-agent": "long-tail-diligence-agent/0.1",
-            },
-        )
         last_err: Exception | None = None
-        for attempt in range(3):
+        for attempt in range(4):
+            headers = {
+                "accept": "application/json",
+                "user-agent": "long-tail-diligence-agent/0.1",
+            }
+            if self.api_key:
+                headers["x-cg-pro-api-key"] = self.api_key
+            req = urllib.request.Request(url, headers=headers)
+            opener = urllib.request.urlopen
+            if self._surrogate:
+                add_surrogate, read_json = self._surrogate
+                add_surrogate(
+                    req,
+                    "custom.coingecko",
+                    allowed_hosts=["pro-api.coingecko.com", "api.coingecko.com"],
+                )
+                opener = urllib.request.build_opener(_NoRedirect()).open
             try:
-                with urllib.request.urlopen(req, timeout=30) as resp:
+                with opener(req, timeout=30) as resp:
+                    if self._surrogate:
+                        return read_json(resp)
                     return json.loads(resp.read().decode("utf-8"))
             except urllib.error.HTTPError as exc:
-                if exc.code == 429 and attempt < 2:  # rate limited: back off
-                    time.sleep(2 * (attempt + 1))
+                if exc.code == 429 and attempt < 3:  # rate limited: back off
+                    time.sleep(5 * (attempt + 1))
                     last_err = exc
                     continue
+                body = ""
+                try:
+                    body = exc.read().decode("utf-8", "replace")[:300]
+                except Exception:
+                    pass
                 raise CoinGeckoError(
-                    f"CoinGecko API returned HTTP {exc.code} for {path}"
+                    f"CoinGecko API returned HTTP {exc.code} for {path}: {body}"
                 ) from exc
             except urllib.error.URLError as exc:
                 last_err = exc
-                if attempt < 2:
+                if attempt < 3:
                     time.sleep(1 + attempt)
         raise CoinGeckoError(f"CoinGecko API unreachable for {path}: {last_err}")
 

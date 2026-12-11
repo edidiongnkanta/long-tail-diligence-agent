@@ -147,11 +147,20 @@ def analyse(detail: dict, chart: dict, onchain: dict | None,
     top10 = _f((holders_block.get("distribution_percentage") or {}).get("top_10"))
 
     # ---------------------------------------------------------- peer model
+    # Tradeable-peer filter: live category sets include zombie tokens
+    # (near-zero volume -> multiples in the thousands) and hyperactive
+    # wash tokens. A peer only counts if it actually trades: turnover
+    # 0.3%-150% of market cap and >=$25K daily volume. Without this the
+    # model calls everything cheap (verified on live data, Dec 2026).
     peer_rows, vol_multiples, fdv_multiples = [], [], []
+    peers_excluded = 0
     for p in peers:
         pm, pv, pf = _f(p.get("market_cap")), _f(p.get("total_volume")), _f(
             p.get("fully_diluted_valuation"))
         if not pm or pm <= 0:
+            continue
+        if not pv or pv < 25_000 or not (0.003 <= pv / pm <= 1.5):
+            peers_excluded += 1
             continue
         vm = pm / pv if pv and pv > 0 else None
         fm = pf / pm if pf and pf > 0 else None
@@ -201,10 +210,24 @@ def analyse(detail: dict, chart: dict, onchain: dict | None,
     if liq_ratio is not None:
         # 2% reserve/mcap -> 0.85x haircut; 9% (deep) -> ~1.0x; cap the lift.
         liq_adj = min(1.05, max(0.80, 0.85 + (liq_ratio - 0.02) * 2.2))
-    if vol_stats and volume:
+    # Subject volume: a single 24h print is spike/wash-prone on the long
+    # tail, so fair value uses the median daily volume over the chart
+    # window when available (peers remain 24h prints -- stated limit).
+    chart_vols = [float(v) for _, v in (chart.get("total_volumes") or [])
+                  if v]
+    # Live market_chart at 30d is hourly with rolling-24h volume prints,
+    # so the median of the last ~14 days approximates a typical day.
+    # Only trust it when granularity is dense and it is within 0.25x-4x
+    # of the 24h print; otherwise fall back to the print itself.
+    typical_volume = volume
+    if len(chart_vols) >= 200 and volume:
+        med = statistics.median(chart_vols[-24 * 14:])
+        if 0.25 * volume <= med <= 4.0 * volume:
+            typical_volume = med
+    if vol_stats and typical_volume:
         mid_multiple = size_adj_multiple or vol_stats["shrunk_estimate"]
         spread = math.sqrt(vol_stats["p75"] / vol_stats["p25"]) if vol_stats["p25"] else 1.5
-        fv_mid = volume * mid_multiple * liq_adj
+        fv_mid = typical_volume * mid_multiple * liq_adj
         fv_low = fv_mid / spread
         fv_high = fv_mid * spread
 
@@ -233,6 +256,15 @@ def analyse(detail: dict, chart: dict, onchain: dict | None,
              "exit depth is limited relative to valuation.")
     if mcap and volume and volume / mcap < 0.02:
         flag("24h volume under 2% of market cap — weak price discovery.")
+    if mcap and volume and volume / mcap > 1.0:
+        flag(f"24h volume is {volume / mcap:.1f}x market cap — turnover "
+             "this extreme usually means wash/spike flow; fair value uses "
+             "median daily volume instead of the 24h print.", "severe")
+    if upside is not None and abs(upside) > 300:
+        flag("Peer-multiple signal saturates here (upside beyond "
+             "+/-300%): the "
+             "range says 'priced nothing like peers', not a literal "
+             "target. Treat direction as the signal, magnitude as noise.")
     if fdv and mcap and fdv / mcap > 2.0:
         sev = "severe" if fdv / mcap > 4.0 else "moderate"
         flag(f"FDV is {fdv / mcap:.1f}x market cap — large locked/"
@@ -248,11 +280,20 @@ def analyse(detail: dict, chart: dict, onchain: dict | None,
              "check whether the drawdown is capitulation or abandonment.")
     if gt_score is not None and gt_score < 40:
         flag(f"GT score {gt_score:.0f}/100 — weak onchain trust signals.", "severe")
-    if info_attrs.get("mint_authority"):
+    # Live shape (verified Dec 2026): these are "yes"/"no"/"unknown"
+    # strings, not booleans -- truthiness would flag every token.
+    def _yes(v) -> bool:
+        # "yes"/"true", or an authority address string; not "no"/"unknown".
+        if v is True:
+            return True
+        return (isinstance(v, str) and bool(v.strip())
+                and v.strip().lower() not in ("no", "false", "unknown",
+                                              "none", "null"))
+    if _yes(info_attrs.get("mint_authority")):
         flag("Mint authority is still active — supply can be inflated.", "severe")
-    if info_attrs.get("freeze_authority"):
+    if _yes(info_attrs.get("freeze_authority")):
         flag("Freeze authority is still active — wallets can be frozen.", "severe")
-    if info_attrs.get("is_honeypot"):
+    if _yes(info_attrs.get("is_honeypot")):
         flag("Flagged as a possible honeypot — sells may be blocked.", "severe")
     links = detail.get("links") or {}
     if not any(links.get("homepage") or []):
@@ -429,7 +470,9 @@ def analyse(detail: dict, chart: dict, onchain: dict | None,
         confidence_grade=grade, confidence_reasons=reasons,
         risk_flags=flags, thesis=" ".join(bits), peer_rows=peer_rows,
         peer_stats={"mcap_to_volume": vol_stats, "fdv_to_mcap": fdv_stats,
-                    "liquidity_adjustment": liq_adj},
+                    "liquidity_adjustment": liq_adj,
+                    "peers_excluded_untradeable": peers_excluded,
+                    "typical_daily_volume": typical_volume},
         price_series=series, sources=sources, demo=demo,
         risk_severities=severities, bull_case=bull_case, bear_case=bear_case,
         grade_triggers=triggers, position_note=position_note,

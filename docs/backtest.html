@@ -16,9 +16,9 @@
   @media print{body{background:#fff;color:#111} h2{color:#14507a}
     .sub,footer,th{color:#555} th,td{border-bottom-color:#ccd}}
 </style></head><body><div class="wrap">
-<div class="demo">SYNTHETIC DEMO DATA — fictional tokens, seeded random walks, no mean-reversion toward fair value. Harness check only; not model performance.</div>
+
 <h1>Fair-Value Model Backtest</h1>
-<div class="sub">14 tokens · weekly evaluation dates · production
+<div class="sub">19 tokens · weekly evaluation dates · production
 model run as-of each date · baselines on identical samples</div>
 <h2>Results</h2>
 <table><tr><th class="n">Horizon</th><th class="n">Samples</th>
@@ -26,15 +26,15 @@ model run as-of each date · baselines on identical samples</div>
 <th class="n">Convergence</th><th class="n">In FV range</th>
 <th class="n">MAE model</th><th class="n">MAE persistence</th>
 <th class="n">MAE median-mult</th></tr>
-<tr><td class='n'>7d</td><td class='n'>280</td><td class='n'>236</td><td class='n'>48.3%</td><td class='n'>45.7%</td><td class='n'>41.4%</td><td class='n'>0.462</td><td class='n'>0.081</td><td class='n'>0.448</td></tr><tr><td class='n'>14d</td><td class='n'>280</td><td class='n'>236</td><td class='n'>49.2%</td><td class='n'>46.1%</td><td class='n'>37.5%</td><td class='n'>0.471</td><td class='n'>0.117</td><td class='n'>0.454</td></tr><tr><td class='n'>30d</td><td class='n'>280</td><td class='n'>236</td><td class='n'>46.2%</td><td class='n'>39.3%</td><td class='n'>34.3%</td><td class='n'>0.501</td><td class='n'>0.184</td><td class='n'>0.475</td></tr></table>
+<tr><td class='n'>7d</td><td class='n'>285</td><td class='n'>263</td><td class='n'>51.7%</td><td class='n'>49.8%</td><td class='n'>44.2%</td><td class='n'>0.668</td><td class='n'>0.109</td><td class='n'>0.677</td></tr><tr><td class='n'>14d</td><td class='n'>285</td><td class='n'>263</td><td class='n'>51.7%</td><td class='n'>47.7%</td><td class='n'>41.8%</td><td class='n'>0.684</td><td class='n'>0.170</td><td class='n'>0.697</td></tr><tr><td class='n'>30d</td><td class='n'>285</td><td class='n'>263</td><td class='n'>51.7%</td><td class='n'>43.5%</td><td class='n'>36.1%</td><td class='n'>0.739</td><td class='n'>0.293</td><td class='n'>0.743</td></tr></table>
 <p>MAE = mean absolute error of the log price move (lower is better).
 Persistence predicts no move; median-multiple is the naive peer model.</p>
 <h2>How to read this (warts included)</h2>
 <ul><li>A directional hit rate near 50% means the range is a *screen* (&quot;cheap/rich versus peers today&quot;), not a forecast. That is the claim the memo makes; anything stronger must be earned in this table on live data.</li><li>Convergence above 50% would mean price tends to drift toward peer-implied value; at or below 50% it does not, on this sample.</li><li>If MAE model ≥ MAE persistence, the model adds no predictive information about future price, however good the memo reads.</li><li>Peer set is today&#x27;s category membership (survivorship bias flatters all multiple models); historical onchain reserve is unavailable, so the liquidity adjustment is disabled here and only the peer-multiple core is validated; overlapping windows make samples correlated — n is shown, significance is not claimed.</li></ul>
 <h2>Reproduce</h2>
 <p><code>python3 backtest.py --demo</code> (synthetic harness check) ·
-<code>python3 backtest.py --live --category meme-token --tokens
-popcat,bonk --days 180</code> (real history, needs API key)</p>
+<code>python3 backtest.py --live --category solana-meme-coins
+--tokens popcat,bonk,cat-in-a-dogs-world,dogwifcoin --days 180</code> (real history, needs API key)</p>
 <footer>Data: CoinGecko API. Analysis: Long Tail Diligence Agent.
 Not financial advice.</footer>
 </div></body></html>

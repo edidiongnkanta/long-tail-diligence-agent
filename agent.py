@@ -41,16 +41,21 @@ from report import (render_compare_html, render_compare_markdown, render_html,
                     render_shortlist_markdown)
 from shortlist import rank_memos
 
-# CoinGecko category display name -> category id (for the peer comp set).
+# CoinGecko category display name -> category id, MOST SPECIFIC FIRST.
+# Priority matters: a Solana meme is also in "Solana Ecosystem", whose
+# comp set (stablecoins, SOL, wrapped BTC) would poison the multiple.
+# Ids verified against GET /coins/categories/list (Dec 2026).
 CATEGORY_IDS = {
+    "Solana Meme": "solana-meme-coins",
     "Meme": "meme-token",
-    "Cat-Themed": "cat-themed",
-    "Dog-Themed": "dog-themed",
-    "Solana Ecosystem": "solana-ecosystem",
+    "Cat-Themed": "cat-themed-coins",
+    "Dog-Themed": "dog-themed-coins",
+    "AI Agents": "ai-agents",
     "Artificial Intelligence (AI)": "artificial-intelligence",
     "Gaming (GameFi)": "gaming",
     "Decentralized Finance (DeFi)": "decentralized-finance-defi",
     "Real World Assets (RWA)": "real-world-assets-rwa",
+    "Solana Ecosystem": "solana-ecosystem",
 }
 
 
@@ -67,9 +72,9 @@ def load_dotenv(path: Path = Path(".env")) -> None:
 
 
 def pick_category(categories: list[str]) -> str:
-    for cat in categories:
-        if cat in CATEGORY_IDS:
-            return CATEGORY_IDS[cat]
+    for cat, cat_id in CATEGORY_IDS.items():  # priority order, not list order
+        if cat in categories:
+            return cat_id
     if categories:  # slugify fallback
         return categories[0].lower().replace(" ", "-").replace("(", "").replace(")", "")
     return "solana-ecosystem"
@@ -139,47 +144,104 @@ def run_watchlist(client: CoinGeckoClient,
     return memos, failures
 
 
+# Discovery excludes: wrapped/major/stable bases (not long tail),
+# tokenised securities, and pools whose numbers are not credible.
+_EXCLUDE_NAME = ("wrapped", "usd", "stable", "securities", "tokenized",
+                 "tokenised", "stock", "treasury", "certified", "bridged",
+                 "bridge", "euro", "reinsurance", "money market",
+                 "yield-bearing", "liquid staking", "staked",
+                 "liquidity provider", "perpetuals", "reinsurance", "onre")
+_EXCLUDE_SYMBOL = {"SOL", "WSOL", "BTC", "WBTC", "CBBTC", "ETH", "WETH",
+                   "USDC", "USDT", "USD1", "PYUSD", "DAI", "USDS", "JITOSOL",
+                   "MSOL", "BSOL", "JUPSOL", "EURC", "CASH", "HYPE", "ZEC", "ONYC", "JLP"}
+
+
+def _discovery_ok(pool_attrs: dict, token_attrs: dict) -> str | None:
+    """Return a rejection reason, or None if the candidate is long-tail."""
+    name = (token_attrs.get("name") or "").lower()
+    symbol = (token_attrs.get("symbol") or "").upper()
+    if symbol in _EXCLUDE_SYMBOL or any(k in name for k in _EXCLUDE_NAME):
+        return "wrapped/major/stable/security base"
+    if not token_attrs.get("coingecko_coin_id"):
+        return "not listed on CoinGecko (no market history to diligence)"
+    mcap = pool_attrs.get("market_cap_usd") or pool_attrs.get("fdv_usd")
+    try:
+        mcap = float(mcap) if mcap is not None else None
+        reserve = float(pool_attrs.get("reserve_in_usd") or 0)
+    except (TypeError, ValueError):
+        return "unparseable pool numbers"
+    if mcap is None or not (300_000 <= mcap <= 750_000_000):
+        return "market cap outside long-tail band ($300K-$750M)"
+    if not (50_000 <= reserve <= 50_000_000):
+        return "reserve outside credible band ($50K-$50M)"
+    return None
+
+
 def discover_candidates(client: CoinGeckoClient,
                         limit: int) -> tuple[list[str], list[str]]:
-    """Megafilter screen -> candidate mints + human-readable screen notes.
+    """Megafilter screen -> candidate entries + screen notes.
 
-    Pools are pre-screened on reserve depth and 24h volume (the two
-    numbers that decide whether a long-tail token is tradeable at all),
-    deduped by base token, then handed to the full diligence pipeline.
+    Live megafilter sorted by volume is dominated by wrapped majors,
+    tokenised securities, unlisted wash pools and absurd reserves, so
+    candidates are filtered to listed Solana long-tail tokens and the
+    screen pages deeper until `limit` survive (max 10 pages). Entries
+    are CoinGecko ids when listed (mint otherwise, demo fixtures).
     """
-    payload = client.megafilter_pools()
-    pools = payload.get("data") or []
-    included = {item.get("id"): item for item in payload.get("included") or []}
     seen: set[str] = set()
-    mints: list[str] = []
+    entries: list[str] = []
+    rejected: dict[str, int] = {}
+    pools_seen = 0
+    pages = 1 if client.demo else 10
+    for page in range(1, pages + 1):
+        if len(entries) >= limit:
+            break
+        payload = client.megafilter_pools(page=page)
+        pools = payload.get("data") or []
+        if not pools:
+            break
+        pools_seen += len(pools)
+        included = {item.get("id"): item
+                    for item in payload.get("included") or []}
+        for pool in pools:
+            if len(entries) >= limit:
+                break
+            rel = ((pool.get("relationships") or {}).get("base_token")
+                   or {}).get("data") or {}
+            token_item = included.get(rel.get("id")) or {}
+            attrs = token_item.get("attributes") or {}
+            mint = attrs.get("address")
+            if not mint:
+                rel_id = rel.get("id") or ""
+                mint = (rel_id.split("_", 1)[1]
+                        if rel_id.startswith("solana_") else None)
+            if not mint or mint in seen:
+                continue
+            seen.add(mint)
+            if not client.demo:
+                reason = _discovery_ok(pool.get("attributes") or {}, attrs)
+                if reason:
+                    rejected[reason] = rejected.get(reason, 0) + 1
+                    continue
+                entries.append(attrs["coingecko_coin_id"])
+            else:
+                entries.append(f"mint:{mint}")
     notes = [
         f"Discovery screen: CoinGecko megafilter (Analyst endpoint) over "
-        f"Solana pools, reserve and 24h volume floors applied; "
-        f"{len(pools)} pools returned, top {limit} distinct base tokens "
-        f"taken into full diligence."
+        f"Solana pools (reserve/volume floors, {pools_seen} pools screened); "
+        f"{len(entries)} listed long-tail candidates passed the "
+        f"wrapped/major/unlisted/market-cap/reserve filters into full "
+        f"diligence."
+        + (" Rejected: " + ", ".join(f"{v} {k}" for k, v in
+                                     sorted(rejected.items())) + "."
+           if rejected else "")
     ]
-    for pool in pools:
-        rel = ((pool.get("relationships") or {}).get("base_token") or {}).get("data") or {}
-        token_item = included.get(rel.get("id")) or {}
-        attrs = token_item.get("attributes") or {}
-        mint = attrs.get("address")
-        if not mint:
-            # fall back to parsing "solana_<mint>" relationship ids
-            rel_id = rel.get("id") or ""
-            mint = rel_id.split("_", 1)[1] if rel_id.startswith("solana_") else None
-        if not mint or mint in seen:
-            continue
-        seen.add(mint)
-        mints.append(mint)
-        if len(mints) >= limit:
-            break
-    return mints, notes
+    return entries, notes
 
 
 def _run_autonomous(args) -> int:
     """--scan / --daemon: the agent monitors and reports changes itself."""
     from daemon import (DEFAULT_STATE_DIR, OverlayClient, load_gen2_overlay,
-                        run_daemon, scan_once)
+                        render_digest_html, run_daemon, scan_once)
     load_dotenv()
     state_dir = Path(args.state_dir)
     if args.watchlist and args.watchlist != "__demo__":
@@ -210,6 +272,12 @@ def _run_autonomous(args) -> int:
             if args.md:
                 Path(args.md).write_text(md, encoding="utf-8")
                 print(f"wrote {args.md}", file=sys.stderr)
+            if args.html:
+                n = len(entries or []) or (args.discover or 0)
+                Path(args.html).write_text(
+                    render_digest_html(_diffs, n, demo=args.demo),
+                    encoding="utf-8")
+                print(f"wrote {args.html}", file=sys.stderr)
             if not args.quiet:
                 print(md)
                 print("--- Telegram format ---")
@@ -307,8 +375,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.watchlist or args.discover is not None:
             notes: list[str] = []
             if args.discover is not None:
-                mints, notes = discover_candidates(client, args.discover)
-                entries = [f"mint:{m}" for m in mints]
+                entries, notes = discover_candidates(client, args.discover)
                 title = "Discovery Shortlist — Solana Long Tail"
             else:
                 if args.watchlist == "__demo__":

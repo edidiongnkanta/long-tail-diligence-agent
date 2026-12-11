@@ -24,9 +24,10 @@
 during the CoinGecko × Superteam "Long Tail" hackathon (1–15 Dec 2026),
 AI Agents track.</p>
 
-<div class="demo">Sample reports below use DEMO fixture data (six fictional
-tokens) until live Analyst-key snapshots replace them. Every sample page is
-banner-labelled.</div>
+<div class="demo" style="background:#14532d;color:#bbf7d0">Reports below are
+LIVE — generated 11 Dec 2026 on real CoinGecko Analyst data. The autonomous
+diff digest mechanism is shown on labelled demo data (a live two-scan digest
+minutes apart correctly reported no material changes).</div>
 
 <p><strong>Who it's for:</strong> the Solana trader/researcher who holds or
 screens long-tail tokens and cannot watch 40 pools, holder distributions and
@@ -41,25 +42,26 @@ entry that <em>checks its own numbers</em>: a backtest harness runs the
 production fair-value model against history and naive baselines, and
 publishes the warts.</p>
 
-<h2>Sample reports (demo data)</h2>
+<h2>Live reports (11 Dec 2026)</h2>
 <div class="cards">
-  <div class="card"><a href="digest.html">Alert digest →</a>
-    <p>Autonomous scan diff: reserve crash, mint authority reappearing,
-    GT-score collapse, a flag clearing. Unchanged tokens stay silent.</p></div>
-  <div class="card"><a href="shortlist.html">Watchlist shortlist →</a>
-    <p>Six tokens diligenced and ranked by confidence- and
-    liquidity-weighted upside, penalised by flag severity.</p></div>
-  <div class="card"><a href="memo.html">Diligence memo →</a>
-    <p>Fair-value range, confidence grade, severitised risk flags,
-    bull/bear, exit-reality slippage table, dump scenario, sources.</p></div>
-  <div class="card"><a href="discovery.html">Discovery shortlist →</a>
-    <p>Megafilter screen → full diligence → ranked shortlist, no human
-    in the loop.</p></div>
-  <div class="card"><a href="compare.html">Head-to-head →</a>
-    <p>Two tokens side by side with a verdict.</p></div>
-  <div class="card"><a href="backtest.html">Model backtest →</a>
-    <p>Methodology + harness check on synthetic data (labelled as such).
-    Real results run on live CoinGecko history with one command.</p></div>
+  <div class="card"><a href="discovery.html">Discovery shortlist (live) →</a>
+    <p>160 megafilter pools screened, 8 listed long-tail candidates
+    diligenced and ranked. STONK first; wash-turnover names penalised.</p></div>
+  <div class="card"><a href="shortlist.html">Watchlist shortlist (live) →</a>
+    <p>WIF, BOME, FARTCOIN, POPCAT, BONK, MEW diligenced and ranked by
+    confidence- and liquidity-weighted upside, penalised by flags.</p></div>
+  <div class="card"><a href="memo.html">Diligence memo (live) →</a>
+    <p>Popcat: fair-value range, grade A, severitised flags, wallet intel,
+    $10K exit-reality table, dump scenario, sourced endpoints.</p></div>
+  <div class="card"><a href="backtest.html">Model backtest (live) →</a>
+    <p>19 tokens, 285 samples: directional hit 51.7%, MAE worse than
+    persistence. Published as-is — the range is a screen, not a forecast.</p></div>
+  <div class="card"><a href="compare.html">Head-to-head (live) →</a>
+    <p>Popcat vs dogwifhat, side by side with a verdict.</p></div>
+  <div class="card"><a href="digest.html">Alert digest (demo) →</a>
+    <p>Autonomous scan diff on labelled fixtures: reserve crash, mint
+    authority reappearing, GT-score collapse. Live digest:
+    <a href="digest-live.html">no material changes</a> (correctly silent).</p></div>
 </div>
 
 <h2>Run it</h2>
@@ -74,7 +76,7 @@ python3 backtest.py --demo                                   # validation harnes
 cp .env.example .env   # add your CoinGecko API key
 python3 agent.py --discover 8 --html discovery.html          # live discovery
 python3 agent.py --daemon --watchlist examples/watchlist.txt --interval 3600
-python3 backtest.py --live --category meme-token --tokens popcat,bonk --days 180</code></pre>
+python3 backtest.py --live --category solana-meme-coins --tokens popcat,bonk,cat-in-a-dogs-world,dogwifcoin --days 180</code></pre>
 
 <p>Pure Python 3 standard library — no dependencies. Source, methodology
 and tests: <a href="https://github.com/edidiongnkanta/long-tail-diligence-agent">

@@ -389,8 +389,7 @@ def scan_once(client, entries: list[str] | None, discover_n: int | None,
     from agent import discover_candidates, run_watchlist  # avoid cycle
     failures: list[str] = []
     if discover_n:
-        mints, _notes = discover_candidates(client, discover_n)
-        entries = [f"mint:{m}" for m in mints]
+        entries, _notes = discover_candidates(client, discover_n)
     memos, failures = run_watchlist(client, entries or [])
     if not memos:
         raise RuntimeError("scan produced no memos: " + "; ".join(failures))
@@ -435,6 +434,10 @@ def run_daemon(make_client, entries: list[str] | None,
                     base = digest_dir / f"digest-{stamp}-run{runs}"
                     base.with_suffix(".md").write_text(md, encoding="utf-8")
                     base.with_suffix(".txt").write_text(tg, encoding="utf-8")
+                    base.with_suffix(".html").write_text(
+                        render_digest_html(
+                            diffs, len(entries or []) or (discover_n or 0),
+                            demo), encoding="utf-8")
             except Exception as exc:  # keep the loop alive, say what broke
                 log(f"[daemon] scan {runs} failed: {exc}")
             if max_runs and runs >= max_runs:
