@@ -1,0 +1,17 @@
+🌊 Long Tail Agent digest — 11 Dec 17:31 UTC
+6 tokens monitored · DEMO DATA
+
+🛑 Basalt Bear (BBEAR)
+  • new severe flag: Mint authority is still active — supply can be inflated.
+🛑 Puddle Frog (PFROG)
+  • liquidity reserve $9.00K → $4.20K (-53%)
+  • fair-value midpoint $275.84K → $107.00K (-61%)
+🛑 Velvet Whale (VWHL)
+  • new severe flag: GT score 37/100 — weak onchain trust signals.
+👀 Aurora Cat (ACAT)
+  • flag cleared (moderate): Top-10 holders hold 31.4% — moderate concentration.
+👀 Solstice Fox (SFOX)
+  • liquidity reserve $720.00K → $905.00K (+26%)
+  • fair-value midpoint $8.37M → $11.05M (+32%)
+
+Data: CoinGecko API · Not financial advice

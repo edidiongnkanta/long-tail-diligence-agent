@@ -2,7 +2,7 @@
 
 > **DEMO MODE** — recorded fixture data, not live market data.
 
-*Generated 2026-12-11 17:27 UTC · Ranking formula: score = capped upside to fair value (%) x confidence weight (A 1.0 / B 0.8 / C 0.55 / D 0.35) x liquidity weight min(1, reserve/$250K) - 18 per severe flag - 7 per moderate flag; upside capped to [-80%, +300%].*
+*Generated 2026-12-11 17:31 UTC · Ranking formula: score = capped upside to fair value (%) x confidence weight (A 1.0 / B 0.8 / C 0.55 / D 0.35) x liquidity weight min(1, reserve/$250K) - 18 per severe flag - 7 per moderate flag; upside capped to [-80%, +300%].*
 
 | # | Token | Score | Upside to FV | Grade | MCap | Reserve | Flags (sev/mod) | Verdict |
 |---:|---|---:|---:|:---:|---:|---:|:---:|---|

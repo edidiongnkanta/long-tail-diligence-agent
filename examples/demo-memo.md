@@ -2,7 +2,7 @@
 
 > **DEMO MODE** — recorded fixture data, not live market data.
 
-*Generated 2026-12-11 17:27 UTC · Solana mint: `ACATdemoMint1111111111111111111111111111111` · Categories: Meme, Solana Ecosystem*
+*Generated 2026-12-11 17:31 UTC · Solana mint: `ACATdemoMint1111111111111111111111111111111` · Categories: Meme, Solana Ecosystem*
 
 ## Snapshot
 
@@ -61,6 +61,19 @@ On a winsorised peer volume multiple, Aurora Cat (ACAT) screens at a fair market
 ## Position sizing
 
 Position sizing: onchain reserve is $384.50K. Keeping a single clip at or below ~1% of reserve ($3.85K) limits self-inflicted slippage; anything larger should be worked in tranches and sized as money that can go to zero. Exit liquidity, not the fair-value range, is the binding constraint.
+
+## Exit reality
+
+Onchain reserve $384.50K (`GET /onchain/networks/solana/tokens/{mint}`); slippage modelled as a constant-product pool with one-sided depth ≈ reserve/2 (conservative for concentrated-liquidity pools near spot, optimistic far from it). Days-to-exit assumes selling at 10% of 24h volume per day.
+
+| Position (spot value) | Proceeds after slippage | Slippage | Your price impact | Days to exit |
+|---:|---:|---:|---:|---:|
+| $500.00 | $498.70 | 0.3% | -0.5% | <1 day |
+| $2.50K | $2.47K | 1.3% | -2.6% | <1 day |
+| $10.00K | $9.51K | 4.9% | -9.6% | <1 day |
+
+- Workable, but tranche it: a single clip pays 4.9% slippage.
+- **Dump scenario:** Largest wallet (11.2% of supply) — a $470.40K stack at spot. Sold into this pool in one clip it would move the marginal price -92% (to ~$0.000354). Concentration risk, priced.
 
 ## Category peers
 

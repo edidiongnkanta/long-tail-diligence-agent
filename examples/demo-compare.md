@@ -2,7 +2,7 @@
 
 > **DEMO MODE** — recorded fixture data, not live market data.
 
-*Generated 2026-12-11 17:27 UTC*
+*Generated 2026-12-11 17:31 UTC*
 
 | Metric | Solstice Fox (SFOX) | Velvet Whale (VWHL) |
 |---|---|---|

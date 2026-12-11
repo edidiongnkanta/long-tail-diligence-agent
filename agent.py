@@ -10,6 +10,12 @@ Modes:
   python3 agent.py --compare popcat bonk         # head-to-head memo
   python3 agent.py --discover 5                  # megafilter -> diligence top 5
   python3 agent.py --demo --discover 5           # same, on fixtures
+  python3 agent.py --demo --exit 5000            # memo + $5K exit-reality check
+  python3 agent.py --demo --daemon --max-runs 2 --interval 0
+                                                 # autonomous scan loop + diffs
+  python3 agent.py --scan --watchlist watchlist.txt   # one autonomous pass
+  python3 agent.py --backtest --demo             # model validation harness
+  python3 agent.py --backtest --live             # ...on real CoinGecko history
 
 Add --html out.html / --md out.md to any mode. Live mode needs
 COINGECKO_API_KEY in the environment (or a local .env — see
@@ -170,6 +176,54 @@ def discover_candidates(client: CoinGeckoClient,
     return mints, notes
 
 
+def _run_autonomous(args) -> int:
+    """--scan / --daemon: the agent monitors and reports changes itself."""
+    from daemon import (DEFAULT_STATE_DIR, OverlayClient, load_gen2_overlay,
+                        run_daemon, scan_once)
+    load_dotenv()
+    state_dir = Path(args.state_dir)
+    if args.watchlist and args.watchlist != "__demo__":
+        entries = [ln.strip() for ln in Path(args.watchlist).read_text().splitlines()
+                   if ln.strip() and not ln.strip().startswith("#")]
+    elif args.demo:
+        entries = demo_watchlist()
+    elif args.discover is None:
+        print("error: --scan/--daemon need --watchlist FILE, --discover N, "
+              "or --demo", file=sys.stderr)
+        return 1
+    else:
+        entries = None
+
+    def make_client(generation: int):
+        client = CoinGeckoClient(demo=args.demo)
+        if args.demo and generation >= 2:
+            # Demo world, one scan later: patched fixtures so the diff
+            # digest has something real to report.
+            return OverlayClient(client, load_gen2_overlay())
+        return client
+
+    try:
+        if args.scan:
+            md, tg, _diffs = scan_once(make_client(1), entries,
+                                       args.discover, state_dir,
+                                       demo=args.demo)
+            if args.md:
+                Path(args.md).write_text(md, encoding="utf-8")
+                print(f"wrote {args.md}", file=sys.stderr)
+            if not args.quiet:
+                print(md)
+                print("--- Telegram format ---")
+                print(tg)
+            return 0
+        run_daemon(make_client, entries, args.discover, state_dir,
+                   demo=args.demo, interval_secs=args.interval,
+                   max_runs=args.max_runs, digest_dir=state_dir)
+        return 0
+    except (CoinGeckoError, RuntimeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+
 def _emit(md: str, html_text: str, args) -> None:
     if args.md:
         Path(args.md).write_text(md, encoding="utf-8")
@@ -194,13 +248,50 @@ def main(argv: list[str] | None = None) -> int:
                     help="head-to-head memo for two ids (or mint: entries)")
     ap.add_argument("--discover", nargs="?", const=5, type=int, metavar="N",
                     help="discover candidates via megafilter, diligence top N")
+    ap.add_argument("--exit", type=float, metavar="USD",
+                    help="single-token mode: add exit-reality estimate "
+                         "for this position size (USD at spot)")
+    ap.add_argument("--scan", action="store_true",
+                    help="one autonomous pass: diligence the watchlist/"
+                         "discovery set, snapshot, diff vs previous scan, "
+                         "print alert digest")
+    ap.add_argument("--daemon", action="store_true",
+                    help="autonomous loop: scan on an interval, diff, digest")
+    ap.add_argument("--interval", type=float, default=3600.0, metavar="SECS",
+                    help="daemon scan interval seconds (default 3600)")
+    ap.add_argument("--max-runs", type=int, default=None,
+                    help="daemon: stop after N scans (default: run until Ctrl-C)")
+    ap.add_argument("--state-dir", default=".agent-state", metavar="DIR",
+                    help="snapshot/digest state directory (default .agent-state)")
+    ap.add_argument("--backtest", action="store_true",
+                    help="model-validation backtest (with --demo or --live)")
+    ap.add_argument("--live", action="store_true",
+                    help="backtest on real CoinGecko history (needs key)")
     ap.add_argument("--html", metavar="PATH", help="also write standalone HTML report")
     ap.add_argument("--md", metavar="PATH", help="also write Markdown memo")
     ap.add_argument("--quiet", action="store_true", help="don't print the memo")
     args = ap.parse_args(argv)
 
+    if args.backtest:
+        import backtest
+        bt_argv = (["--demo"] if args.demo else ["--live"] if args.live else [])
+        if not bt_argv:
+            ap.error("--backtest needs --demo (synthetic) or --live (real history)")
+        if args.md:
+            bt_argv += ["--md", args.md]
+        if args.html:
+            bt_argv += ["--html", args.html]
+        if args.quiet:
+            bt_argv.append("--quiet")
+        return backtest.main(bt_argv)
+
     modes = sum(bool(x) for x in (args.token or args.mint, args.watchlist,
                                   args.compare, args.discover is not None))
+    if args.scan or args.daemon:
+        if args.compare or args.token or args.mint:
+            ap.error("--scan/--daemon take --watchlist or --discover, "
+                     "not --token/--mint/--compare")
+        return _run_autonomous(args)
     if modes == 0 and not args.demo:
         ap.error("give --demo, --token, --mint, --watchlist, --compare or --discover")
     if modes > 1:
@@ -245,7 +336,9 @@ def main(argv: list[str] | None = None) -> int:
         else:
             token = args.token or ("aurora-cat" if args.demo else None)
             memo = run(client, token, args.mint)
-            _emit(render_markdown(memo), render_html(memo), args)
+            from exit_sim import STANDARD_SIZES_USD
+            sizes = ((args.exit,) if args.exit else STANDARD_SIZES_USD)
+            _emit(render_markdown(memo, sizes), render_html(memo, sizes), args)
     except CoinGeckoError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

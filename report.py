@@ -13,6 +13,7 @@ import re
 from datetime import datetime, timezone
 
 from diligence import Memo, fmt_pct, fmt_usd
+from exit_sim import STANDARD_SIZES_USD, exit_html, exit_markdown
 from shortlist import FORMULA, Ranked
 
 ATTRIBUTION = "Data: CoinGecko API (market + onchain). Analysis: Long Tail Diligence Agent."
@@ -59,7 +60,8 @@ def _wallet_md(m: Memo) -> list[str]:
     return lines
 
 
-def render_markdown(m: Memo) -> str:
+def render_markdown(m: Memo,
+                    exit_sizes: tuple[float, ...] = STANDARD_SIZES_USD) -> str:
     demo = "\n> **DEMO MODE** — recorded fixture data, not live market data.\n" if m.demo else ""
     lines = [
         f"# {m.name} ({m.symbol}) — Token Due-Diligence Memo",
@@ -125,6 +127,7 @@ def render_markdown(m: Memo) -> str:
         "",
         m.position_note,
         "",
+        *exit_markdown(m, exit_sizes),
         "## Category peers",
         "",
         "| Token | Market cap | 24h volume | MCap/Vol | FDV/MCap | 7d |",
@@ -174,7 +177,8 @@ def _sparkline(series: list[tuple[int, float]], w: int = 720, h: int = 160) -> s
     )
 
 
-def render_html(m: Memo) -> str:
+def render_html(m: Memo,
+                exit_sizes: tuple[float, ...] = STANDARD_SIZES_USD) -> str:
     e = html.escape
     demo_banner = (
         '<div class="demo">DEMO MODE — recorded fixture data, not live market data</div>'
@@ -295,6 +299,7 @@ def render_html(m: Memo) -> str:
 <ul>{triggers}</ul>
 <h2>Position sizing</h2>
 <p>{e(m.position_note)}</p>
+{exit_html(m, exit_sizes)}
 <h2>Category peers</h2>
 <table><tr><th>Token</th><th class="n">Market cap</th><th class="n">24h volume</th>
 <th class="n">MCap/Vol</th><th class="n">FDV/MCap</th><th class="n">7d</th></tr>

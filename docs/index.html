@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long Tail Diligence Agent — autonomous Solana token research</title>
+<style>
+  body{margin:0;background:#0b1020;color:#e5e9f0;font:16px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:920px;margin:0 auto;padding:40px 20px 56px}
+  h1{font-size:32px;margin:0 0 6px} h2{font-size:20px;margin:34px 0 10px;color:#9fd8ff}
+  .sub{color:#8b94a7} .demo{background:#7c2d12;color:#fed7aa;padding:8px 12px;
+    border-radius:8px;margin:16px 0;font-weight:600}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px}
+  .card{background:#131a30;border:1px solid #22304f;border-radius:12px;padding:16px}
+  .card a{color:#6ee7b7;font-weight:700;text-decoration:none;font-size:17px}
+  .card a:hover{text-decoration:underline}
+  .card p{margin:6px 0 0;color:#c3cad8;font-size:14px}
+  code{background:#131a30;border:1px solid #22304f;border-radius:6px;padding:1px 6px;color:#9fd8ff}
+  pre{background:#0e1528;border:1px solid #22304f;border-radius:10px;padding:14px;overflow-x:auto}
+  pre code{background:none;border:none;padding:0;color:#e5e9f0}
+  footer{margin-top:40px;color:#8b94a7;font-size:13px;border-top:1px solid #22304f;padding-top:14px}
+  a{color:#9fd8ff}
+</style></head><body><div class="wrap">
+<h1>Long Tail Diligence Agent</h1>
+<p class="sub">An autonomous research agent for Solana's long tail — built
+during the CoinGecko × Superteam "Long Tail" hackathon (1–15 Dec 2026),
+AI Agents track.</p>
+
+<div class="demo">Sample reports below use DEMO fixture data (six fictional
+tokens) until live Analyst-key snapshots replace them. Every sample page is
+banner-labelled.</div>
+
+<p><strong>Who it's for:</strong> the Solana trader/researcher who holds or
+screens long-tail tokens and cannot watch 40 pools, holder distributions and
+liquidity reserves by hand. The agent does the first hour of diligence —
+and then keeps doing it on a schedule, reporting only what changed.</p>
+
+<p><strong>What makes it different:</strong> autonomy with evidence. It
+discovers candidates itself (CoinGecko Analyst megafilter), diligences and
+ranks them, snapshots every memo, and diffs scan-over-scan into an alert
+digest (grade changes, new severe flags, reserve crashes). And it is the
+entry that <em>checks its own numbers</em>: a backtest harness runs the
+production fair-value model against history and naive baselines, and
+publishes the warts.</p>
+
+<h2>Sample reports (demo data)</h2>
+<div class="cards">
+  <div class="card"><a href="digest.html">Alert digest →</a>
+    <p>Autonomous scan diff: reserve crash, mint authority reappearing,
+    GT-score collapse, a flag clearing. Unchanged tokens stay silent.</p></div>
+  <div class="card"><a href="shortlist.html">Watchlist shortlist →</a>
+    <p>Six tokens diligenced and ranked by confidence- and
+    liquidity-weighted upside, penalised by flag severity.</p></div>
+  <div class="card"><a href="memo.html">Diligence memo →</a>
+    <p>Fair-value range, confidence grade, severitised risk flags,
+    bull/bear, exit-reality slippage table, dump scenario, sources.</p></div>
+  <div class="card"><a href="discovery.html">Discovery shortlist →</a>
+    <p>Megafilter screen → full diligence → ranked shortlist, no human
+    in the loop.</p></div>
+  <div class="card"><a href="compare.html">Head-to-head →</a>
+    <p>Two tokens side by side with a verdict.</p></div>
+  <div class="card"><a href="backtest.html">Model backtest →</a>
+    <p>Methodology + harness check on synthetic data (labelled as such).
+    Real results run on live CoinGecko history with one command.</p></div>
+</div>
+
+<h2>Run it</h2>
+<pre><code>git clone https://github.com/edidiongnkanta/long-tail-diligence-agent
+cd long-tail-diligence-agent
+
+python3 agent.py --demo --daemon --max-runs 2 --interval 0   # autonomous loop + diffs
+python3 agent.py --demo --watchlist --html shortlist.html    # ranked shortlist
+python3 agent.py --demo --exit 5000                          # memo + exit check
+python3 backtest.py --demo                                   # validation harness
+
+cp .env.example .env   # add your CoinGecko API key
+python3 agent.py --discover 8 --html discovery.html          # live discovery
+python3 agent.py --daemon --watchlist examples/watchlist.txt --interval 3600
+python3 backtest.py --live --category meme-token --tokens popcat,bonk --days 180</code></pre>
+
+<p>Pure Python 3 standard library — no dependencies. Source, methodology
+and tests: <a href="https://github.com/edidiongnkanta/long-tail-diligence-agent">
+github.com/edidiongnkanta/long-tail-diligence-agent</a>.</p>
+
+<footer>Data: CoinGecko API (market + onchain, incl. Analyst-plan
+endpoints). Analysis: Long Tail Diligence Agent. Not financial advice.</footer>
+</div></body></html>
