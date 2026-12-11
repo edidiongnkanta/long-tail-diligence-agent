@@ -1,0 +1,21 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "data": {
+    "id": "solana_PFROGdemoMint333333333333333333333333333333",
+    "type": "token",
+    "attributes": {
+      "address": "PFROGdemoMint333333333333333333333333333333",
+      "name": "Puddle Frog",
+      "symbol": "PFROG",
+      "decimals": 6,
+      "price_usd": "0.00038",
+      "market_cap_usd": "380000",
+      "fdv_usd": "420000",
+      "total_reserve_in_usd": "9000",
+      "total_supply": "1100000000",
+      "volume_usd": {
+        "h24": "95000"
+      }
+    }
+  }
+}

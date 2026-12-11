@@ -1,0 +1,65 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "id": "basalt-bear",
+  "symbol": "bbear",
+  "name": "Basalt Bear",
+  "asset_platform_id": "solana",
+  "categories": [
+    "Meme",
+    "Solana Ecosystem"
+  ],
+  "description": {
+    "en": "Basalt Bear is a fictional demo token used to exercise the diligence pipeline offline."
+  },
+  "links": {
+    "homepage": [
+      "https://example.invalid/basalt-bear"
+    ],
+    "twitter_screen_name": "basaltbeardemo",
+    "telegram_channel_identifier": "basaltbeardemo"
+  },
+  "platforms": {
+    "solana": "BBEARdemoMint666666666666666666666666666666"
+  },
+  "market_cap_rank": 866,
+  "community_data": {
+    "twitter_followers": 104800,
+    "telegram_channel_user_count": 52400
+  },
+  "last_updated": "2026-12-11T17:00:00.000Z",
+  "market_data": {
+    "current_price": {
+      "usd": 0.012
+    },
+    "market_cap": {
+      "usd": 12000000
+    },
+    "fully_diluted_valuation": {
+      "usd": 13000000
+    },
+    "total_volume": {
+      "usd": 1100000
+    },
+    "high_24h": {
+      "usd": 0.013080000000000001
+    },
+    "low_24h": {
+      "usd": 0.011040000000000001
+    },
+    "price_change_percentage_24h": -1.2,
+    "price_change_percentage_7d": 3.3,
+    "price_change_percentage_30d": 11.4,
+    "ath": {
+      "usd": 0.016901408450704227
+    },
+    "ath_change_percentage": {
+      "usd": -29.0
+    },
+    "ath_date": {
+      "usd": "2026-10-19T08:14:00.000Z"
+    },
+    "circulating_supply": 1000000000,
+    "total_supply": 1083000000,
+    "max_supply": 1083000000
+  }
+}

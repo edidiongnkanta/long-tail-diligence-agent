@@ -1,0 +1,33 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "data": {
+    "id": "solana_ACATdemoMint1111111111111111111111111111111",
+    "type": "token_info",
+    "attributes": {
+      "address": "ACATdemoMint1111111111111111111111111111111",
+      "name": "Aurora Cat",
+      "symbol": "ACAT",
+      "categories": [
+        "Meme"
+      ],
+      "gt_score": 62.5,
+      "holders": {
+        "count": 12480,
+        "distribution_percentage": {
+          "top_10": 31.4,
+          "11_20": 9.8,
+          "21_40": 8.2,
+          "rest": 50.6
+        }
+      },
+      "mint_authority": null,
+      "freeze_authority": null,
+      "is_honeypot": false,
+      "websites": [
+        "https://example.invalid/aurora-cat"
+      ],
+      "twitter_handle": "auroracatdemo",
+      "telegram_handle": "auroracatdemo"
+    }
+  }
+}

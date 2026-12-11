@@ -1,0 +1,21 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "data": {
+    "id": "solana_OOWLdemoMint5555555555555555555555555555555",
+    "type": "token",
+    "attributes": {
+      "address": "OOWLdemoMint5555555555555555555555555555555",
+      "name": "Orbit Owl",
+      "symbol": "OOWL",
+      "decimals": 6,
+      "price_usd": "0.0028",
+      "market_cap_usd": "2800000",
+      "fdv_usd": "16800000",
+      "total_reserve_in_usd": "210000",
+      "total_supply": "6000000000",
+      "volume_usd": {
+        "h24": "560000"
+      }
+    }
+  }
+}

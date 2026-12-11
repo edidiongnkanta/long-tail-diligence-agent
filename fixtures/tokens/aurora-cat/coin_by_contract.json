@@ -1,0 +1,65 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "id": "aurora-cat",
+  "symbol": "acat",
+  "name": "Aurora Cat",
+  "asset_platform_id": "solana",
+  "categories": [
+    "Meme",
+    "Solana Ecosystem"
+  ],
+  "description": {
+    "en": "Aurora Cat is a fictional demo token used to exercise the diligence pipeline offline."
+  },
+  "links": {
+    "homepage": [
+      "https://example.invalid/aurora-cat"
+    ],
+    "twitter_screen_name": "auroracatdemo",
+    "telegram_channel_identifier": "auroracatdemo"
+  },
+  "platforms": {
+    "solana": "ACATdemoMint1111111111111111111111111111111"
+  },
+  "market_cap_rank": 811,
+  "community_data": {
+    "twitter_followers": 24960,
+    "telegram_channel_user_count": 12480
+  },
+  "last_updated": "2026-12-11T17:00:00.000Z",
+  "market_data": {
+    "current_price": {
+      "usd": 0.0042
+    },
+    "market_cap": {
+      "usd": 4200000
+    },
+    "fully_diluted_valuation": {
+      "usd": 8400000
+    },
+    "total_volume": {
+      "usd": 612000
+    },
+    "high_24h": {
+      "usd": 0.0045780000000000005
+    },
+    "low_24h": {
+      "usd": 0.003864
+    },
+    "price_change_percentage_24h": 6.4,
+    "price_change_percentage_7d": 18.2,
+    "price_change_percentage_30d": -12.5,
+    "ath": {
+      "usd": 0.010994764397905758
+    },
+    "ath_change_percentage": {
+      "usd": -61.8
+    },
+    "ath_date": {
+      "usd": "2026-10-19T08:14:00.000Z"
+    },
+    "circulating_supply": 1000000000,
+    "total_supply": 2000000000,
+    "max_supply": 2000000000
+  }
+}

@@ -2,22 +2,22 @@
 
 > **DEMO MODE** — recorded fixture data, not live market data.
 
-*Generated 2026-12-11 17:22 UTC · Solana mint: `ACATdemoMint1111111111111111111111111111111` · Categories: Meme, Cat-Themed, Solana Ecosystem*
+*Generated 2026-12-11 17:27 UTC · Solana mint: `ACATdemoMint1111111111111111111111111111111` · Categories: Meme, Solana Ecosystem*
 
 ## Snapshot
 
-| Metric | Value |
-|---|---|
-| Price | $0.004200 |
-| Market cap | $4.20M |
-| Fully diluted valuation | $8.40M |
-| 24h volume | $612.00K |
-| Onchain liquidity reserve | $384.50K |
-| Change 24h / 7d / 30d | +6.4% / +18.2% / -12.5% |
-| From all-time high | -61.8% |
-| Holders | 12,480 |
-| Top-10 holder share | 31.4% |
-| GT score | 62/100 |
+| Metric | Value | Source endpoint |
+|---|---|---|
+| Price | $0.004200 | `GET /coins/{id}` |
+| Market cap | $4.20M | `GET /coins/{id}` |
+| Fully diluted valuation | $8.40M | `GET /coins/{id}` |
+| 24h volume | $612.00K | `GET /coins/{id}` |
+| Onchain liquidity reserve | $384.50K | `GET /onchain/networks/solana/tokens/{mint}` |
+| Change 24h / 7d / 30d | +6.4% / +18.2% / -12.5% | `GET /coins/{id}` |
+| From all-time high | -61.8% | `GET /coins/{id}` |
+| Holders | 12,480 | `GET /onchain/networks/solana/tokens/{mint}/info` |
+| Top-10 holder share | 31.4% | `GET /onchain/networks/solana/tokens/{mint}/info` |
+| GT score | 62/100 | `GET /onchain/networks/solana/tokens/{mint}/info` |
 
 ## Fair-value range (peer volume multiple)
 
@@ -33,14 +33,34 @@
 - holder distribution observed
 - GT score available (62/100)
 - healthy volume/market-cap turnover
+- wallet-level holder/trader data observed (Analyst endpoints)
 
 ## Risk flags
 
-- ⚠️ Top-10 holders hold 31.4% — moderate concentration.
+- ⚠️ **moderate** — Top-10 holders hold 31.4% — moderate concentration.
+- ⚠️ **moderate** — Largest wallet holds 11.2% of supply.
 
 ## Thesis
 
-On a winsorised peer volume multiple, Aurora Cat (ACAT) screens at a fair market cap near $3.09M (range $2.16M–$4.44M), below its current $4.20M — an implied -26% to the midpoint. Onchain reserve depth is $384.50K (9.2% of market cap), so position sizing must respect exit liquidity before any valuation view. Holder concentration is elevated with the top 10 wallets at 31.4% across 12,480 holders. Confidence grade A: 12 category peers in the comp set; onchain liquidity reserve observed directly; holder distribution observed; GT score available (62/100); healthy volume/market-cap turnover. This memo is a research starting point, not financial advice.
+On a winsorised peer volume multiple, Aurora Cat (ACAT) screens at a fair market cap near $3.09M (range $2.16M–$4.44M), below its current $4.20M — an implied -26% to the midpoint. Onchain reserve depth is $384.50K (9.2% of market cap), so position sizing must respect exit liquidity before any valuation view. Holder concentration is elevated with the top 10 wallets at 31.4% across 12,480 holders. Confidence grade A: 12 category peers in the comp set; onchain liquidity reserve observed directly; holder distribution observed; GT score available (62/100); healthy volume/market-cap turnover; wallet-level holder/trader data observed (Analyst endpoints). This memo is a research starting point, not financial advice.
+
+## Bull / bear
+
+- Bull case: reserve depth of 9.2% of market cap supports real position sizes without heroic slippage.
+- Bear case: fair value screens -26% versus market cap — the token already prices in more than peer multiples justify; the 62% drawdown from ATH may reflect abandonment rather than capitulation.
+
+## Wallet intel (Analyst endpoints)
+
+- Largest wallet 11.2% of supply; top 5 wallets 23.2% (`GET /onchain/networks/solana/tokens/{mint}/top_holders`).
+- 40% of the 10 top traders by realised PnL are profitable; aggregate realised PnL $518.63K, best wallet $368.89K (`GET /onchain/networks/solana/tokens/{mint}/top_traders`).
+
+## What would change this grade
+
+- Grade rises if top-10 share falls under 25% (from 31.4%); falls sharply above 40%.
+
+## Position sizing
+
+Position sizing: onchain reserve is $384.50K. Keeping a single clip at or below ~1% of reserve ($3.85K) limits self-inflicted slippage; anything larger should be worked in tranches and sized as money that can go to zero. Exit liquidity, not the fair-value range, is the binding constraint.
 
 ## Category peers
 
@@ -65,6 +85,8 @@ On a winsorised peer volume multiple, Aurora Cat (ACAT) screens at a fair market
 - `GET /coins/aurora-cat/market_chart`
 - `GET /onchain/networks/solana/tokens/ACATdemoMint1111111111111111111111111111111`
 - `GET /onchain/networks/solana/tokens/ACATdemoMint1111111111111111111111111111111/info`
+- `GET /onchain/networks/solana/tokens/ACATdemoMint1111111111111111111111111111111/top_traders`
+- `GET /onchain/networks/solana/tokens/ACATdemoMint1111111111111111111111111111111/top_holders`
 - `GET /coins/markets`
 
 ---

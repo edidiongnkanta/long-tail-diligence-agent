@@ -24,14 +24,12 @@ PRO_BASE = "https://pro-api.coingecko.com/api/v3"
 PUBLIC_BASE = "https://api.coingecko.com/api/v3"
 FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures"
 
-# Map an API path template to the fixture file that answers it in demo mode.
-_FIXTURE_ROUTES = [
-    ("/coins/solana/contract/", "coin_by_contract.json"),
-    ("/market_chart", "market_chart.json"),
-    ("/coins/markets", "category_peers.json"),
-    ("/onchain/networks/solana/tokens/", None),  # handled below (info vs token)
-    ("/coins/", "coin_detail.json"),
-]
+def _demo_index() -> dict:
+    """Map demo coin ids / mints to their fixture directories."""
+    path = FIXTURE_DIR / "tokens" / "index.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return {"tokens": {}, "mints": {}}
 
 
 class CoinGeckoError(RuntimeError):
@@ -91,19 +89,48 @@ class CoinGeckoClient:
         raise CoinGeckoError(f"CoinGecko API unreachable for {path}: {last_err}")
 
     def _fixture(self, path: str) -> dict | list:
-        name = None
-        if path.startswith("/onchain/networks/solana/tokens/"):
-            name = "onchain_token_info.json" if path.endswith("/info") else "onchain_token.json"
-        else:
-            for prefix, fname in _FIXTURE_ROUTES:
-                if fname and prefix in path:
-                    name = fname
-                    break
-        if not name:
+        """Serve a recorded fixture, routed by coin id / mint in the path.
+
+        Per-token fixtures live in fixtures/tokens/<coin-id>/; shared
+        fixtures (peer comp set, megafilter pools) live in fixtures/.
+        Unknown demo tokens fall back to the original aurora-cat fixtures
+        so single-token demo mode keeps working for any --token value.
+        """
+        index = _demo_index()
+        parts = [seg for seg in path.split("/") if seg]
+
+        def token_file(coin_id: str | None, fname: str) -> Path:
+            if coin_id and coin_id in index["tokens"]:
+                return FIXTURE_DIR / "tokens" / coin_id / fname
+            return FIXTURE_DIR / fname
+
+        fpath: Path | None = None
+        if path == "/coins/markets":
+            fpath = FIXTURE_DIR / "category_peers.json"
+        elif path == "/onchain/pools/megafilter":
+            fpath = FIXTURE_DIR / "megafilter_pools.json"
+        elif path.startswith("/coins/solana/contract/"):
+            mint = parts[-1]
+            fpath = token_file(index["mints"].get(mint), "coin_by_contract.json")
+        elif path.startswith("/onchain/networks/solana/tokens/"):
+            mint = parts[4]
+            coin_id = index["mints"].get(mint)
+            tail = parts[5] if len(parts) > 5 else ""
+            fname = {
+                "info": "onchain_token_info.json",
+                "top_traders": "top_traders.json",
+                "top_holders": "top_holders.json",
+            }.get(tail, "onchain_token.json")
+            fpath = token_file(coin_id, fname)
+            if not fpath.exists():  # e.g. wallet fixtures only exist per-token
+                raise CoinGeckoError(f"No demo fixture recorded for {path}")
+        elif path.startswith("/coins/"):
+            coin_id = parts[1]
+            fname = ("market_chart.json" if path.endswith("/market_chart")
+                     else "coin_detail.json")
+            fpath = token_file(coin_id, fname)
+        if fpath is None or not fpath.exists():
             raise CoinGeckoError(f"No demo fixture recorded for {path}")
-        fpath = FIXTURE_DIR / name
-        if not fpath.exists():
-            raise CoinGeckoError(f"Demo fixture missing: {fpath}")
         return json.loads(fpath.read_text(encoding="utf-8"))
 
     # ------------------------------------------------------------- endpoints
@@ -151,3 +178,43 @@ class CoinGeckoClient:
     def onchain_token_info(self, mint: str) -> dict:
         """Onchain token metadata incl. GT score / security signals."""
         return self.get(f"/onchain/networks/solana/tokens/{mint}/info")
+
+    # ------------------------------------------- Analyst-plan endpoints
+    # The three endpoints below are Analyst plan and above — exactly what
+    # the hackathon's complimentary Analyst access unlocks.
+    def megafilter_pools(self, min_reserve_usd: float = 25_000,
+                         min_volume_24h_usd: float = 25_000,
+                         sort: str = "h24_volume_usd_desc",
+                         page: int = 1) -> dict:
+        """Screen Solana DEX pools by reserve depth / volume (discovery).
+
+        Analyst+ only. `include=base_token,dex` embeds the subject token
+        (with its CoinGecko coin id when listed) so candidates can go
+        straight into the diligence pipeline.
+        """
+        return self.get("/onchain/pools/megafilter", {
+            "networks": "solana",
+            "include": "base_token,dex",
+            "sort": sort,
+            "reserve_in_usd_min": str(int(min_reserve_usd)),
+            "h24_volume_usd_min": str(int(min_volume_24h_usd)),
+            "page": str(page),
+        })
+
+    def top_traders(self, mint: str, traders: int = 10) -> dict:
+        """Top wallets by realised PnL for a Solana token (Analyst+, beta)."""
+        return self.get(
+            f"/onchain/networks/solana/tokens/{mint}/top_traders",
+            {"traders": str(traders), "sort": "realized_pnl_usd_desc"},
+        )
+
+    def top_holders(self, mint: str, holders: int = 10) -> dict:
+        """Largest holder wallets for a Solana token (Analyst+, beta).
+
+        Solana supports at most 40 holders; PnL details requested so the
+        memo can tell dormant whales from profitable ones.
+        """
+        return self.get(
+            f"/onchain/networks/solana/tokens/{mint}/top_holders",
+            {"holders": str(min(holders, 40)), "include_pnl_details": "true"},
+        )

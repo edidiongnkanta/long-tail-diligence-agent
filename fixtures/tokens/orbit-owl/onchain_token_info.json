@@ -1,0 +1,33 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "data": {
+    "id": "solana_OOWLdemoMint5555555555555555555555555555555",
+    "type": "token_info",
+    "attributes": {
+      "address": "OOWLdemoMint5555555555555555555555555555555",
+      "name": "Orbit Owl",
+      "symbol": "OOWL",
+      "categories": [
+        "Meme"
+      ],
+      "gt_score": 66.0,
+      "holders": {
+        "count": 15300,
+        "distribution_percentage": {
+          "top_10": 19.2,
+          "11_20": 9.8,
+          "21_40": 8.2,
+          "rest": 62.8
+        }
+      },
+      "mint_authority": null,
+      "freeze_authority": null,
+      "is_honeypot": false,
+      "websites": [
+        "https://example.invalid/orbit-owl"
+      ],
+      "twitter_handle": "orbitowldemo",
+      "telegram_handle": "orbitowldemo"
+    }
+  }
+}

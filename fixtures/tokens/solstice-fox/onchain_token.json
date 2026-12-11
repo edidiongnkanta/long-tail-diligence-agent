@@ -1,0 +1,21 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "data": {
+    "id": "solana_SFOXdemoMint2222222222222222222222222222222",
+    "type": "token",
+    "attributes": {
+      "address": "SFOXdemoMint2222222222222222222222222222222",
+      "name": "Solstice Fox",
+      "symbol": "SFOX",
+      "decimals": 6,
+      "price_usd": "0.006",
+      "market_cap_usd": "6000000",
+      "fdv_usd": "6600000",
+      "total_reserve_in_usd": "720000",
+      "total_supply": "1100000000",
+      "volume_usd": {
+        "h24": "1500000"
+      }
+    }
+  }
+}

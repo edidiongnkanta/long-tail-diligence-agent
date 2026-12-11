@@ -1,0 +1,5 @@
+# Watchlist example — one CoinGecko id or mint:<address> per line.
+# Live:  python3 agent.py --watchlist examples/watchlist.txt --html shortlist.html
+popcat
+cat-in-a-dogs-world
+# mint:<solana-mint-address>

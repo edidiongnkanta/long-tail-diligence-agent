@@ -1,0 +1,33 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "data": {
+    "id": "solana_SFOXdemoMint2222222222222222222222222222222",
+    "type": "token_info",
+    "attributes": {
+      "address": "SFOXdemoMint2222222222222222222222222222222",
+      "name": "Solstice Fox",
+      "symbol": "SFOX",
+      "categories": [
+        "Meme"
+      ],
+      "gt_score": 78.0,
+      "holders": {
+        "count": 38200,
+        "distribution_percentage": {
+          "top_10": 14.1,
+          "11_20": 9.8,
+          "21_40": 8.2,
+          "rest": 67.9
+        }
+      },
+      "mint_authority": null,
+      "freeze_authority": null,
+      "is_honeypot": false,
+      "websites": [
+        "https://example.invalid/solstice-fox"
+      ],
+      "twitter_handle": "solsticefoxdemo",
+      "telegram_handle": "solsticefoxdemo"
+    }
+  }
+}

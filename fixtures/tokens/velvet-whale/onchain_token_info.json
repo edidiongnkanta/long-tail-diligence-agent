@@ -1,0 +1,33 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "data": {
+    "id": "solana_VWHLdemoMint4444444444444444444444444444444",
+    "type": "token_info",
+    "attributes": {
+      "address": "VWHLdemoMint4444444444444444444444444444444",
+      "name": "Velvet Whale",
+      "symbol": "VWHL",
+      "categories": [
+        "Meme"
+      ],
+      "gt_score": 55.0,
+      "holders": {
+        "count": 6210,
+        "distribution_percentage": {
+          "top_10": 58.3,
+          "11_20": 9.8,
+          "21_40": 8.2,
+          "rest": 23.7
+        }
+      },
+      "mint_authority": null,
+      "freeze_authority": null,
+      "is_honeypot": false,
+      "websites": [
+        "https://example.invalid/velvet-whale"
+      ],
+      "twitter_handle": "velvetwhaledemo",
+      "telegram_handle": "velvetwhaledemo"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "data": {
+    "id": "solana_PFROGdemoMint333333333333333333333333333333",
+    "type": "token_info",
+    "attributes": {
+      "address": "PFROGdemoMint333333333333333333333333333333",
+      "name": "Puddle Frog",
+      "symbol": "PFROG",
+      "categories": [
+        "Meme"
+      ],
+      "gt_score": 34.0,
+      "holders": {
+        "count": 1940,
+        "distribution_percentage": {
+          "top_10": 22.6,
+          "11_20": 9.8,
+          "21_40": 8.2,
+          "rest": 59.4
+        }
+      },
+      "mint_authority": "PFROGdemoAuthority3333333333333333333333333",
+      "freeze_authority": null,
+      "is_honeypot": false,
+      "websites": [
+        "https://example.invalid/puddle-frog"
+      ],
+      "twitter_handle": "puddlefrogdemo",
+      "telegram_handle": "puddlefrogdemo"
+    }
+  }
+}

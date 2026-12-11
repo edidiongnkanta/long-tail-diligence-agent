@@ -1,0 +1,42 @@
+{
+  "tokens": {
+    "aurora-cat": {
+      "mint": "ACATdemoMint1111111111111111111111111111111",
+      "name": "Aurora Cat",
+      "symbol": "ACAT"
+    },
+    "solstice-fox": {
+      "mint": "SFOXdemoMint2222222222222222222222222222222",
+      "name": "Solstice Fox",
+      "symbol": "SFOX"
+    },
+    "puddle-frog": {
+      "mint": "PFROGdemoMint333333333333333333333333333333",
+      "name": "Puddle Frog",
+      "symbol": "PFROG"
+    },
+    "velvet-whale": {
+      "mint": "VWHLdemoMint4444444444444444444444444444444",
+      "name": "Velvet Whale",
+      "symbol": "VWHL"
+    },
+    "orbit-owl": {
+      "mint": "OOWLdemoMint5555555555555555555555555555555",
+      "name": "Orbit Owl",
+      "symbol": "OOWL"
+    },
+    "basalt-bear": {
+      "mint": "BBEARdemoMint666666666666666666666666666666",
+      "name": "Basalt Bear",
+      "symbol": "BBEAR"
+    }
+  },
+  "mints": {
+    "ACATdemoMint1111111111111111111111111111111": "aurora-cat",
+    "SFOXdemoMint2222222222222222222222222222222": "solstice-fox",
+    "PFROGdemoMint333333333333333333333333333333": "puddle-frog",
+    "VWHLdemoMint4444444444444444444444444444444": "velvet-whale",
+    "OOWLdemoMint5555555555555555555555555555555": "orbit-owl",
+    "BBEARdemoMint666666666666666666666666666666": "basalt-bear"
+  }
+}

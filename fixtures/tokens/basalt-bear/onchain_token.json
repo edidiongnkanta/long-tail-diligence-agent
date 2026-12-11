@@ -1,0 +1,21 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "data": {
+    "id": "solana_BBEARdemoMint666666666666666666666666666666",
+    "type": "token",
+    "attributes": {
+      "address": "BBEARdemoMint666666666666666666666666666666",
+      "name": "Basalt Bear",
+      "symbol": "BBEAR",
+      "decimals": 6,
+      "price_usd": "0.012",
+      "market_cap_usd": "12000000",
+      "fdv_usd": "13000000",
+      "total_reserve_in_usd": "1100000",
+      "total_supply": "1083000000",
+      "volume_usd": {
+        "h24": "1100000"
+      }
+    }
+  }
+}

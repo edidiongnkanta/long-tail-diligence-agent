@@ -1,0 +1,33 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "data": {
+    "id": "solana_BBEARdemoMint666666666666666666666666666666",
+    "type": "token_info",
+    "attributes": {
+      "address": "BBEARdemoMint666666666666666666666666666666",
+      "name": "Basalt Bear",
+      "symbol": "BBEAR",
+      "categories": [
+        "Meme"
+      ],
+      "gt_score": 81.0,
+      "holders": {
+        "count": 52400,
+        "distribution_percentage": {
+          "top_10": 16.0,
+          "11_20": 9.8,
+          "21_40": 8.2,
+          "rest": 66.0
+        }
+      },
+      "mint_authority": null,
+      "freeze_authority": null,
+      "is_honeypot": false,
+      "websites": [
+        "https://example.invalid/basalt-bear"
+      ],
+      "twitter_handle": "basaltbeardemo",
+      "telegram_handle": "basaltbeardemo"
+    }
+  }
+}

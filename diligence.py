@@ -113,12 +113,20 @@ class Memo:
     price_series: list[tuple[int, float]]
     sources: list[str]
     demo: bool = False
+    # severity per risk flag, parallel to risk_flags: "severe"|"moderate"|"info"
+    risk_severities: list[str] = field(default_factory=list)
+    bull_case: str = ""
+    bear_case: str = ""
+    grade_triggers: list[str] = field(default_factory=list)
+    position_note: str = ""
+    wallet_intel: dict = field(default_factory=dict)
     extra: dict = field(default_factory=dict)
 
 
 def analyse(detail: dict, chart: dict, onchain: dict | None,
             info: dict | None, peers: list[dict], sources: list[str],
-            demo: bool = False) -> Memo:
+            demo: bool = False, top_traders: dict | None = None,
+            top_holders: dict | None = None) -> Memo:
     md = detail.get("market_data") or {}
     mint = (detail.get("platforms") or {}).get("solana")
     price = _f((md.get("current_price") or {}).get("usd"))
@@ -211,41 +219,76 @@ def analyse(detail: dict, chart: dict, onchain: dict | None,
 
     # ------------------------------------------------------------- flags
     flags: list[str] = []
+    severities: list[str] = []
+
+    def flag(text: str, severity: str = "moderate") -> None:
+        flags.append(text)
+        severities.append(severity)
+
     if reserve is not None and reserve < 50_000:
-        flags.append(f"Thin onchain liquidity: {fmt_usd(reserve)} reserve — "
-                     "modest sells can move price violently.")
+        flag(f"Thin onchain liquidity: {fmt_usd(reserve)} reserve — "
+             "modest sells can move price violently.", "severe")
     elif liq_ratio is not None and liq_ratio < 0.03:
-        flags.append(f"Liquidity is only {liq_ratio * 100:.1f}% of market cap — "
-                     "exit depth is limited relative to valuation.")
+        flag(f"Liquidity is only {liq_ratio * 100:.1f}% of market cap — "
+             "exit depth is limited relative to valuation.")
     if mcap and volume and volume / mcap < 0.02:
-        flags.append("24h volume under 2% of market cap — weak price discovery.")
+        flag("24h volume under 2% of market cap — weak price discovery.")
     if fdv and mcap and fdv / mcap > 2.0:
-        flags.append(f"FDV is {fdv / mcap:.1f}x market cap — large locked/"
-                     "unissued supply overhang.")
+        sev = "severe" if fdv / mcap > 4.0 else "moderate"
+        flag(f"FDV is {fdv / mcap:.1f}x market cap — large locked/"
+             "unissued supply overhang.", sev)
     if top10 is not None and top10 > 40:
-        flags.append(f"Top-10 holders control {top10:.1f}% of supply — "
-                     "concentration / dump risk.")
+        flag(f"Top-10 holders control {top10:.1f}% of supply — "
+             "concentration / dump risk.", "severe")
     elif top10 is not None and top10 > 25:
-        flags.append(f"Top-10 holders hold {top10:.1f}% — moderate concentration.")
+        flag(f"Top-10 holders hold {top10:.1f}% — moderate concentration.")
     ath_chg = _f((md.get("ath_change_percentage") or {}).get("usd"))
     if ath_chg is not None and ath_chg < -75:
-        flags.append(f"Price is {abs(ath_chg):.0f}% below its all-time high — "
-                     "check whether the drawdown is capitulation or abandonment.")
+        flag(f"Price is {abs(ath_chg):.0f}% below its all-time high — "
+             "check whether the drawdown is capitulation or abandonment.")
     if gt_score is not None and gt_score < 40:
-        flags.append(f"GT score {gt_score:.0f}/100 — weak onchain trust signals.")
+        flag(f"GT score {gt_score:.0f}/100 — weak onchain trust signals.", "severe")
     if info_attrs.get("mint_authority"):
-        flags.append("Mint authority is still active — supply can be inflated.")
+        flag("Mint authority is still active — supply can be inflated.", "severe")
     if info_attrs.get("freeze_authority"):
-        flags.append("Freeze authority is still active — wallets can be frozen.")
+        flag("Freeze authority is still active — wallets can be frozen.", "severe")
     if info_attrs.get("is_honeypot"):
-        flags.append("Flagged as a possible honeypot — sells may be blocked.")
+        flag("Flagged as a possible honeypot — sells may be blocked.", "severe")
     links = detail.get("links") or {}
     if not any(links.get("homepage") or []):
-        flags.append("No official website listed on CoinGecko.")
+        flag("No official website listed on CoinGecko.", "info")
+
+    # ------------------------------------------- wallet intel (Analyst+)
+    wallet: dict = {}
+    holder_rows = ((top_holders or {}).get("data") or {}).get("attributes", {}).get("holders") or []
+    if holder_rows:
+        pcts = [v for v in (_f(h.get("percentage")) for h in holder_rows) if v is not None]
+        if pcts:
+            wallet["top1_holder_pct"] = pcts[0]
+            wallet["top5_holder_pct"] = sum(pcts[:5])
+            wallet["holders_observed"] = len(pcts)
+            if pcts[0] > 20:
+                flag(f"Single largest wallet holds {pcts[0]:.1f}% of supply — "
+                     "one seller can reprice the token.", "severe")
+            elif pcts[0] > 10:
+                flag(f"Largest wallet holds {pcts[0]:.1f}% of supply.")
+    trader_rows = ((top_traders or {}).get("data") or {}).get("attributes", {}).get("traders") or []
+    if trader_rows:
+        pnls = [v for v in (_f(t.get("realized_pnl_usd")) for t in trader_rows)
+                if v is not None]
+        if pnls:
+            wallet["traders_observed"] = len(pnls)
+            wallet["profitable_trader_share"] = sum(1 for v in pnls if v > 0) / len(pnls)
+            wallet["top_traders_realized_pnl_usd"] = sum(pnls)
+            wallet["best_trader_pnl_usd"] = max(pnls)
+            if wallet["profitable_trader_share"] <= 0.2 and len(pnls) >= 5:
+                flag("Almost no top trader has made money here "
+                     f"({wallet['profitable_trader_share'] * 100:.0f}% profitable) — "
+                     "the tape has punished size.", "info")
     if not flags:
-        flags.append("No structural red flags detected in the available data — "
-                     "this is not the same as 'safe'; long-tail tokens remain "
-                     "high-variance.")
+        flag("No structural red flags detected in the available data — "
+             "this is not the same as 'safe'; long-tail tokens remain "
+             "high-variance.", "info")
 
     # -------------------------------------------------------- confidence
     score, reasons = 0, []
@@ -265,7 +308,9 @@ def analyse(detail: dict, chart: dict, onchain: dict | None,
         score += 1; reasons.append(f"GT score available ({gt_score:.0f}/100)")
     if volume and mcap and volume / mcap >= 0.05:
         score += 1; reasons.append("healthy volume/market-cap turnover")
-    grade = "A" if score >= 6 else "B" if score >= 4 else "C" if score >= 2 else "D"
+    if wallet:
+        score += 1; reasons.append("wallet-level holder/trader data observed (Analyst endpoints)")
+    grade = "A" if score >= 7 else "B" if score >= 5 else "C" if score >= 3 else "D"
 
     # ------------------------------------------------------------- thesis
     name, sym = detail.get("name", "?"), (detail.get("symbol") or "?").upper()
@@ -291,6 +336,82 @@ def analyse(detail: dict, chart: dict, onchain: dict | None,
         f"Confidence grade {grade}: " + "; ".join(reasons) +
         ". This memo is a research starting point, not financial advice.")
 
+    # -------------------------------------- bull / bear / grade triggers
+    bull_bits, bear_bits = [], []
+    if upside is not None and upside > 25:
+        bull_bits.append(f"peer-multiple fair value sits {upside:+.0f}% above the "
+                         "current market cap, so the market is pricing in less "
+                         "volume durability than category peers command")
+    if liq_ratio is not None and liq_ratio >= 0.08:
+        bull_bits.append(f"reserve depth of {liq_ratio * 100:.1f}% of market cap "
+                         "supports real position sizes without heroic slippage")
+    if top10 is not None and top10 <= 20:
+        bull_bits.append(f"holder base is dispersed (top 10 at {top10:.1f}%"
+                         + (f", {holders:,} holders)" if holders else ")"))
+    if wallet.get("profitable_trader_share", 0) >= 0.5:
+        bull_bits.append("a majority of the top traders by realised PnL are "
+                         "profitable, so skilled flow has been rewarded here")
+    if gt_score is not None and gt_score >= 70:
+        bull_bits.append(f"GT score {gt_score:.0f}/100 indicates comparatively "
+                         "clean onchain trust signals")
+    if upside is not None and upside < -25:
+        bear_bits.append(f"fair value screens {upside:+.0f}% versus market cap — "
+                         "the token already prices in more than peer multiples justify")
+    severe = [f for f, sev in zip(flags, severities) if sev == "severe"]
+    if severe:
+        bear_bits.append("structural flags dominate the story: " +
+                         "; ".join(f.rstrip(".") for f in severe[:2]).lower())
+    if fdv and mcap and fdv / mcap > 2.0:
+        bear_bits.append(f"FDV at {fdv / mcap:.1f}x market cap means future unlocks/"
+                         "emissions can dilute today's buyers even if price holds")
+    if ath_chg is not None and ath_chg < -60:
+        bear_bits.append(f"the {abs(ath_chg):.0f}% drawdown from ATH may reflect "
+                         "abandonment rather than capitulation")
+    bull_case = ("Bull case: " + "; ".join(bull_bits) + ".") if bull_bits else \
+        "Bull case: no strong quantitative support in the available data — " \
+        "any long thesis here is narrative, not numbers."
+    bear_case = ("Bear case: " + "; ".join(bear_bits) + ".") if bear_bits else \
+        "Bear case: the main risk is generic long-tail variance — thin books " \
+        "and reflexive flows can overwhelm a sound multiple."
+
+    triggers: list[str] = []
+    if reserve is None:
+        triggers.append("Grade rises if onchain reserve data becomes available "
+                        "(liquidity is currently unmeasured).")
+    elif liq_ratio is not None and liq_ratio < 0.03:
+        triggers.append(f"Grade rises if reserve depth reaches ~8% of market cap "
+                        f"(from {liq_ratio * 100:.1f}% today); falls if reserve "
+                        "drops below $50K.")
+    if top10 is None:
+        triggers.append("Grade rises once holder distribution is observable.")
+    elif top10 > 25:
+        triggers.append(f"Grade rises if top-10 share falls under 25% "
+                        f"(from {top10:.1f}%); falls sharply above 40%.")
+    if len(peer_rows) < 10:
+        triggers.append("Grade rises with a larger peer comp set "
+                        f"({len(peer_rows)} peers today).")
+    if not wallet:
+        triggers.append("Grade rises when Analyst wallet endpoints "
+                        "(top holders / top traders) return data for this mint.")
+    if gt_score is not None and gt_score < 40:
+        triggers.append(f"Grade rises if GT score recovers above 40 (from {gt_score:.0f}).")
+    if not triggers:
+        triggers.append("Grade is data-complete; it falls only if liquidity, "
+                        "holder dispersion or turnover deteriorate materially.")
+
+    if reserve:
+        clip = reserve * 0.01
+        position_note = (
+            f"Position sizing: onchain reserve is {fmt_usd(reserve)}. Keeping a "
+            f"single clip at or below ~1% of reserve ({fmt_usd(clip)}) limits "
+            "self-inflicted slippage; anything larger should be worked in "
+            "tranches and sized as money that can go to zero. Exit liquidity, "
+            "not the fair-value range, is the binding constraint.")
+    else:
+        position_note = (
+            "Position sizing: reserve depth is unmeasured, so treat any "
+            "position as illiquid until proven otherwise and size accordingly.")
+
     series = [(int(ts), float(p)) for ts, p in (chart.get("prices") or [])]
 
     return Memo(
@@ -310,4 +431,7 @@ def analyse(detail: dict, chart: dict, onchain: dict | None,
         peer_stats={"mcap_to_volume": vol_stats, "fdv_to_mcap": fdv_stats,
                     "liquidity_adjustment": liq_adj},
         price_series=series, sources=sources, demo=demo,
+        risk_severities=severities, bull_case=bull_case, bear_case=bear_case,
+        grade_triggers=triggers, position_note=position_note,
+        wallet_intel=wallet,
     )

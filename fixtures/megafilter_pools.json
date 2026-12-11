@@ -1,0 +1,410 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "data": [
+    {
+      "id": "solana_DemoPoolauroracatxxxxxxxxxxxxxxxxxxxx",
+      "type": "pool",
+      "attributes": {
+        "address": "DemoPoolauroracatxxxxxxxxxxxxxxxxxxxx",
+        "name": "ACAT / SOL",
+        "base_token_price_usd": "0.0042",
+        "pool_created_at": "2026-11-10T08:00:00Z",
+        "fdv_usd": "8400000",
+        "market_cap_usd": "4200000",
+        "price_change_percentage": {
+          "h1": "1.2",
+          "h6": "3.4",
+          "h24": "6.4"
+        },
+        "transactions": {
+          "h24": {
+            "buys": 900,
+            "sells": 700,
+            "buyers": 520,
+            "sellers": 410
+          }
+        },
+        "volume_usd": {
+          "h24": "612000"
+        },
+        "reserve_in_usd": "384500"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_ACATdemoMint1111111111111111111111111111111",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "network": {
+          "data": {
+            "id": "solana",
+            "type": "network"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "raydium",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_DemoPoolsolsticefoxxxxxxxxxxxxxxxxxxxxx",
+      "type": "pool",
+      "attributes": {
+        "address": "DemoPoolsolsticefoxxxxxxxxxxxxxxxxxxxxx",
+        "name": "SFOX / SOL",
+        "base_token_price_usd": "0.006",
+        "pool_created_at": "2026-11-11T08:00:00Z",
+        "fdv_usd": "6600000",
+        "market_cap_usd": "6000000",
+        "price_change_percentage": {
+          "h1": "1.2",
+          "h6": "3.4",
+          "h24": "3.1"
+        },
+        "transactions": {
+          "h24": {
+            "buys": 1030,
+            "sells": 790,
+            "buyers": 580,
+            "sellers": 450
+          }
+        },
+        "volume_usd": {
+          "h24": "1500000"
+        },
+        "reserve_in_usd": "720000"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_SFOXdemoMint2222222222222222222222222222222",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "network": {
+          "data": {
+            "id": "solana",
+            "type": "network"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "raydium",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_DemoPoolpuddlefrogxxxxxxxxxxxxxxxxxxxx",
+      "type": "pool",
+      "attributes": {
+        "address": "DemoPoolpuddlefrogxxxxxxxxxxxxxxxxxxxx",
+        "name": "PFROG / SOL",
+        "base_token_price_usd": "0.00038",
+        "pool_created_at": "2026-11-12T08:00:00Z",
+        "fdv_usd": "420000",
+        "market_cap_usd": "380000",
+        "price_change_percentage": {
+          "h1": "1.2",
+          "h6": "3.4",
+          "h24": "-14.2"
+        },
+        "transactions": {
+          "h24": {
+            "buys": 1160,
+            "sells": 880,
+            "buyers": 640,
+            "sellers": 490
+          }
+        },
+        "volume_usd": {
+          "h24": "95000"
+        },
+        "reserve_in_usd": "9000"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_PFROGdemoMint333333333333333333333333333333",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "network": {
+          "data": {
+            "id": "solana",
+            "type": "network"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "raydium",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_DemoPoolvelvetwhalexxxxxxxxxxxxxxxxxxxx",
+      "type": "pool",
+      "attributes": {
+        "address": "DemoPoolvelvetwhalexxxxxxxxxxxxxxxxxxxx",
+        "name": "VWHL / SOL",
+        "base_token_price_usd": "0.0095",
+        "pool_created_at": "2026-11-13T08:00:00Z",
+        "fdv_usd": "11000000",
+        "market_cap_usd": "9500000",
+        "price_change_percentage": {
+          "h1": "1.2",
+          "h6": "3.4",
+          "h24": "1.8"
+        },
+        "transactions": {
+          "h24": {
+            "buys": 1290,
+            "sells": 970,
+            "buyers": 700,
+            "sellers": 530
+          }
+        },
+        "volume_usd": {
+          "h24": "800000"
+        },
+        "reserve_in_usd": "500000"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_VWHLdemoMint4444444444444444444444444444444",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "network": {
+          "data": {
+            "id": "solana",
+            "type": "network"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "raydium",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_DemoPoolorbitowlxxxxxxxxxxxxxxxxxxxx",
+      "type": "pool",
+      "attributes": {
+        "address": "DemoPoolorbitowlxxxxxxxxxxxxxxxxxxxx",
+        "name": "OOWL / SOL",
+        "base_token_price_usd": "0.0028",
+        "pool_created_at": "2026-11-14T08:00:00Z",
+        "fdv_usd": "16800000",
+        "market_cap_usd": "2800000",
+        "price_change_percentage": {
+          "h1": "1.2",
+          "h6": "3.4",
+          "h24": "2.4"
+        },
+        "transactions": {
+          "h24": {
+            "buys": 1420,
+            "sells": 1060,
+            "buyers": 760,
+            "sellers": 570
+          }
+        },
+        "volume_usd": {
+          "h24": "560000"
+        },
+        "reserve_in_usd": "210000"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_OOWLdemoMint5555555555555555555555555555555",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "network": {
+          "data": {
+            "id": "solana",
+            "type": "network"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "raydium",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_DemoPoolbasaltbearxxxxxxxxxxxxxxxxxxxx",
+      "type": "pool",
+      "attributes": {
+        "address": "DemoPoolbasaltbearxxxxxxxxxxxxxxxxxxxx",
+        "name": "BBEAR / SOL",
+        "base_token_price_usd": "0.012",
+        "pool_created_at": "2026-11-15T08:00:00Z",
+        "fdv_usd": "13000000",
+        "market_cap_usd": "12000000",
+        "price_change_percentage": {
+          "h1": "1.2",
+          "h6": "3.4",
+          "h24": "-1.2"
+        },
+        "transactions": {
+          "h24": {
+            "buys": 1550,
+            "sells": 1150,
+            "buyers": 820,
+            "sellers": 610
+          }
+        },
+        "volume_usd": {
+          "h24": "1100000"
+        },
+        "reserve_in_usd": "1100000"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_BBEARdemoMint666666666666666666666666666666",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "network": {
+          "data": {
+            "id": "solana",
+            "type": "network"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "raydium",
+            "type": "dex"
+          }
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "id": "solana_ACATdemoMint1111111111111111111111111111111",
+      "type": "token",
+      "attributes": {
+        "address": "ACATdemoMint1111111111111111111111111111111",
+        "name": "Aurora Cat",
+        "symbol": "ACAT",
+        "decimals": 6,
+        "coingecko_coin_id": "aurora-cat"
+      }
+    },
+    {
+      "id": "solana_SFOXdemoMint2222222222222222222222222222222",
+      "type": "token",
+      "attributes": {
+        "address": "SFOXdemoMint2222222222222222222222222222222",
+        "name": "Solstice Fox",
+        "symbol": "SFOX",
+        "decimals": 6,
+        "coingecko_coin_id": "solstice-fox"
+      }
+    },
+    {
+      "id": "solana_PFROGdemoMint333333333333333333333333333333",
+      "type": "token",
+      "attributes": {
+        "address": "PFROGdemoMint333333333333333333333333333333",
+        "name": "Puddle Frog",
+        "symbol": "PFROG",
+        "decimals": 6,
+        "coingecko_coin_id": "puddle-frog"
+      }
+    },
+    {
+      "id": "solana_VWHLdemoMint4444444444444444444444444444444",
+      "type": "token",
+      "attributes": {
+        "address": "VWHLdemoMint4444444444444444444444444444444",
+        "name": "Velvet Whale",
+        "symbol": "VWHL",
+        "decimals": 6,
+        "coingecko_coin_id": "velvet-whale"
+      }
+    },
+    {
+      "id": "solana_OOWLdemoMint5555555555555555555555555555555",
+      "type": "token",
+      "attributes": {
+        "address": "OOWLdemoMint5555555555555555555555555555555",
+        "name": "Orbit Owl",
+        "symbol": "OOWL",
+        "decimals": 6,
+        "coingecko_coin_id": "orbit-owl"
+      }
+    },
+    {
+      "id": "solana_BBEARdemoMint666666666666666666666666666666",
+      "type": "token",
+      "attributes": {
+        "address": "BBEARdemoMint666666666666666666666666666666",
+        "name": "Basalt Bear",
+        "symbol": "BBEAR",
+        "decimals": 6,
+        "coingecko_coin_id": "basalt-bear"
+      }
+    },
+    {
+      "id": "raydium",
+      "type": "dex",
+      "attributes": {
+        "name": "Raydium"
+      }
+    }
+  ]
+}

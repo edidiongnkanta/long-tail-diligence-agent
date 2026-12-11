@@ -1,0 +1,65 @@
+{
+  "_note": "Recorded-shape demo fixture. Fictional token; numbers invented for offline demo mode.",
+  "id": "velvet-whale",
+  "symbol": "vwhl",
+  "name": "Velvet Whale",
+  "asset_platform_id": "solana",
+  "categories": [
+    "Meme",
+    "Solana Ecosystem"
+  ],
+  "description": {
+    "en": "Velvet Whale is a fictional demo token used to exercise the diligence pipeline offline."
+  },
+  "links": {
+    "homepage": [
+      "https://example.invalid/velvet-whale"
+    ],
+    "twitter_screen_name": "velvetwhaledemo",
+    "telegram_channel_identifier": "velvetwhaledemo"
+  },
+  "platforms": {
+    "solana": "VWHLdemoMint4444444444444444444444444444444"
+  },
+  "market_cap_rank": 844,
+  "community_data": {
+    "twitter_followers": 12420,
+    "telegram_channel_user_count": 6210
+  },
+  "last_updated": "2026-12-11T17:00:00.000Z",
+  "market_data": {
+    "current_price": {
+      "usd": 0.0095
+    },
+    "market_cap": {
+      "usd": 9500000
+    },
+    "fully_diluted_valuation": {
+      "usd": 11000000
+    },
+    "total_volume": {
+      "usd": 800000
+    },
+    "high_24h": {
+      "usd": 0.010355000000000001
+    },
+    "low_24h": {
+      "usd": 0.00874
+    },
+    "price_change_percentage_24h": 1.8,
+    "price_change_percentage_7d": -4.6,
+    "price_change_percentage_30d": 8.9,
+    "ath": {
+      "usd": 0.019791666666666666
+    },
+    "ath_change_percentage": {
+      "usd": -52.0
+    },
+    "ath_date": {
+      "usd": "2026-10-19T08:14:00.000Z"
+    },
+    "circulating_supply": 1000000000,
+    "total_supply": 1160000000,
+    "max_supply": 1160000000
+  }
+}
